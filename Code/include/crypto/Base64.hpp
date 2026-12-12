@@ -33,11 +33,11 @@ namespace crypto {
 
     /// @brief Base64 errors
     enum class API B64_eType {
-        NO_ERROR, // Every thing is normal
-        MEMORY_ERROR, // There is a error when reserving memory or write/read in/from memory
-        INVALID_B64_FORMAT, // Invalide base64 format (string is ot base64 or in correpted)
-        NO_DATA_TO_WORK, // Input is null
-        UNKNOWN // Unkown error
+        NO_ERROR, ///< Every thing is normal
+        MEMORY_ERROR, ///< There is a error when reserving memory or write/read in/from memory
+        INVALID_B64_FORMAT, ///< Invalide base64 format (string is ot base64 or in correpted)
+        NO_DATA_TO_WORK, ///< Input is null
+        UNKNOWN ///< Unkown error
     };
 
     /// @brief Encode buffer bytes by base64 algorithm

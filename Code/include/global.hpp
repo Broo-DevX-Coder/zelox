@@ -25,12 +25,17 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <array>
+
 // ==================================================================
 // Types
 // ==================================================================
 
+// One raw byte
+using byte = unsigned char;
+
 // Bytes buffer
-using bytes_buf = std::vector<unsigned char>;
+using bytes_buf = std::vector<byte>;
 
 // ==================================================================
 // Structs
