@@ -1,29 +1,18 @@
 #include <iostream>
-#include <crypto/Base64.hpp>
+#include <crypto/SHA-256.hpp>
 
 int main () {
-    std::string s = "=======================================================================================================";
-    s[5] = 0xf7;
-    bytes_buf s_bytes(s.begin(),s.end());
-
-    auto encoded_s = crypto::B64_encode(s_bytes);
-    if (!encoded_s){
-        std::cerr << "[Encode] " << encoded_s.message << std::endl;
-        return 1;
-    }
-
-    auto decoded_s = crypto::B64_decode(encoded_s.value);
-    if (!decoded_s){
-        std::cerr << "[Decode] " << decoded_s.message << std::endl;
-        return 1;
-    }
-
-    std::string printable_decoded_s(decoded_s.value.begin(),decoded_s.value.end());
+    std::string s = "Hello";
+    
+    auto hash_ob = crypto::SHA_256();    
+    
+    hash_ob.update_via_str(s);
+    hash_ob.update_via_str(" nigga!");
+    hash_ob.finalyze();
 
     std::cout << 
-        "Value: " << s 
-        << "\nEncoded: " << encoded_s.value 
-        << "\nDecoded: " << printable_decoded_s
-        << '\n' << std::endl ;
+        hash_ob.get_base64().value << '\n' <<
+        hash_ob.get_hex().value << '\n';
 
+    return 0;
 }
