@@ -11,7 +11,7 @@
 
 
 // ==================================================================
-// Costume Base64
+// HexDigest encode
 // ==================================================================
 
 // Turn raw bytes to hexdigest string
@@ -30,6 +30,9 @@ crypto::hex_digest (
 
     return {true,HexDigest_eType::NO_ERROR,"",ss.str()};
 }
+// ==================================================================
+// HexDigest decode
+// ==================================================================
 
 // Turn hexdigets string to raw bytes
 ReturnResult<bytes_buf, crypto::HexDigest_eType>

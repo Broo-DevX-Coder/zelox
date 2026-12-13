@@ -10,52 +10,6 @@
 #include <sstream>
 #include <iomanip>
 
-
-// ==================================================================
-// Helpers
-// ==================================================================
-namespace {
-
-    /// @brief A function to create error for SHA256 functions
-    /// @tparam returnT The return type of function
-    /// @param error The error code from enum of errors
-    /// @return A full error struct ready to return directelly
-    template<typename returnT>
-    ReturnResult<returnT,crypto::SHA256_eType> 
-    make_error(crypto::SHA256_eType error) {
-        switch (error) {
-        
-        case crypto::SHA256_eType::MEMORY_ERROR:
-            return {false,crypto::SHA256_eType::MEMORY_ERROR,"Unknown memory error"};
-
-        case crypto::SHA256_eType::NO_DATA_TO_WORK:
-            return {false,crypto::SHA256_eType::NO_DATA_TO_WORK,"Data entred are null"};
-
-        case crypto::SHA256_eType::FINALIZED_OBJECT:
-            return {false,crypto::SHA256_eType::FINALIZED_OBJECT,"The object of SHA256 is aleready finalized"};
-        
-        case crypto::SHA256_eType::UNREADY_DATA:
-            return {false,crypto::SHA256_eType::UNREADY_DATA,"Hash data are not ready yet, finalyze object first"};
-
-        case crypto::SHA256_eType::NOT_READY_OBJECT:
-            return {false,crypto::SHA256_eType::NOT_READY_OBJECT,"The object of SHA256 is not ready yet"};
-
-        case crypto::SHA256_eType::B64_ERROR:
-            return {false,crypto::SHA256_eType::B64_ERROR,"Error from base64"};
-
-        case crypto::SHA256_eType::UNKNOWN:
-            return {false,crypto::SHA256_eType::UNKNOWN,"Unknown error"};
-            
-        case crypto::SHA256_eType::NO_ERROR:
-            return {true,crypto::SHA256_eType::NO_ERROR};
-        
-        default: return {true,crypto::SHA256_eType::NO_ERROR};
-        }
-    }
-}
-
-
-
 // ==================================================================
 // SHA-256 functions
 // ==================================================================
@@ -63,10 +17,10 @@ namespace {
 // Constructure
 crypto::SHA_256::SHA_256() {
     hash.resize(32);
-    ctx_ =  Sha256_MvpPtr(EVP_MD_CTX_new());
+    ctx_ =  EvpPtr(EVP_MD_CTX_new());
     if (!ctx_) {
-        status = SHA256_status::ERROR;
-        error = SHA256_eType::MEMORY_ERROR;
+        status = EVP_statuses::ERROR;
+        error = EVP_eType::MEMORY_ERROR;
         return;
     } 
 
@@ -74,9 +28,9 @@ crypto::SHA_256::SHA_256() {
 }
 
 // Initialyze context
-ReturnResult<bool ,crypto::SHA256_eType>
+ReturnResult<bool ,crypto::EVP_eType>
 crypto::SHA_256::initialyze() {
-    if (status == SHA256_status::ERROR) 
+    if (status == EVP_statuses::ERROR) 
         return make_error<bool>(error);
 
     int re = EVP_DigestInit_ex(
@@ -86,31 +40,31 @@ crypto::SHA_256::initialyze() {
     );
 
     if (re != 1) {
-        status = SHA256_status::ERROR;
-        error = SHA256_eType::MEMORY_ERROR;
+        status = EVP_statuses::ERROR;
+        error = EVP_eType::MEMORY_ERROR;
         return make_error<bool>(error);
     } else {
         hash_len = 0;
         hash.assign(32,0);
-        status = SHA256_status::READY_TO_DATA;
-        error = SHA256_eType::NO_ERROR;
+        status = EVP_statuses::READY_TO_DATA;
+        error = EVP_eType::NO_ERROR;
         return make_error<bool>(error);
     }
 }
 
 // Update data via bytesbuffer
-ReturnResult<bool, crypto::SHA256_eType> 
+ReturnResult<bool, crypto::EVP_eType> 
 crypto::SHA_256::update_data(
     const bytes_buf& data
 ) {
-    if (status == SHA256_status::ERROR)
+    if (status == EVP_statuses::ERROR)
         return make_error<bool>(error);
-    else if (status == SHA256_status::NOT_READY)
-        return make_error<bool>(SHA256_eType::NOT_READY_OBJECT);
+    else if (status == EVP_statuses::NOT_READY)
+        return make_error<bool>(EVP_eType::NOT_READY_OBJECT);
     else if (data.empty()) 
-        return make_error<bool>(SHA256_eType::NO_DATA_TO_WORK);
-    else if (status == SHA256_status::FINALYZED) 
-        return make_error<bool>(SHA256_eType::FINALIZED_OBJECT);
+        return make_error<bool>(EVP_eType::NO_DATA_TO_WORK);
+    else if (status == EVP_statuses::FINALYZED) 
+        return make_error<bool>(EVP_eType::FINALIZED_OBJECT);
 
 
     int i = EVP_DigestUpdate(
@@ -119,22 +73,22 @@ crypto::SHA_256::update_data(
         data.size()
     );
 
-    return make_error<bool>(i==1?SHA256_eType::NO_ERROR: SHA256_eType::UNKNOWN);
+    return make_error<bool>(i==1?EVP_eType::NO_ERROR: EVP_eType::UNKNOWN);
 }
 
 // Update data via string
-ReturnResult<bool, crypto::SHA256_eType> 
+ReturnResult<bool, crypto::EVP_eType> 
 crypto::SHA_256::update_via_str(
     const std::string& data
 ) {
-    if (status == SHA256_status::ERROR)
+    if (status == EVP_statuses::ERROR)
         return make_error<bool>(error);
-    else if (status == SHA256_status::NOT_READY)
-        return make_error<bool>(SHA256_eType::NOT_READY_OBJECT);
+    else if (status == EVP_statuses::NOT_READY)
+        return make_error<bool>(EVP_eType::NOT_READY_OBJECT);
     else if (data.empty()) 
-        return make_error<bool>(SHA256_eType::NO_DATA_TO_WORK);
-    else if (status == SHA256_status::FINALYZED) 
-        return make_error<bool>(SHA256_eType::FINALIZED_OBJECT);
+        return make_error<bool>(EVP_eType::NO_DATA_TO_WORK);
+    else if (status == EVP_statuses::FINALYZED) 
+        return make_error<bool>(EVP_eType::FINALIZED_OBJECT);
 
     int i = EVP_DigestUpdate(
         ctx_.get(),
@@ -142,19 +96,19 @@ crypto::SHA_256::update_via_str(
         data.size()
     );
 
-    return make_error<bool>(i==1?SHA256_eType::NO_ERROR: SHA256_eType::UNKNOWN);
+    return make_error<bool>(i==1?EVP_eType::NO_ERROR: EVP_eType::UNKNOWN);
 }
 
 // Finalyze 
-ReturnResult<bool, crypto::SHA256_eType>  
+ReturnResult<bool, crypto::EVP_eType>  
 crypto::SHA_256::finalyze() {
 
-    if (status == SHA256_status::ERROR)
+    if (status == EVP_statuses::ERROR)
         return make_error<bool>(error);
-    else if (status == SHA256_status::NOT_READY)
-        return make_error<bool>(SHA256_eType::NOT_READY_OBJECT);
-    else if (status == SHA256_status::FINALYZED) 
-        return make_error<bool>(SHA256_eType::FINALIZED_OBJECT);
+    else if (status == EVP_statuses::NOT_READY)
+        return make_error<bool>(EVP_eType::NOT_READY_OBJECT);
+    else if (status == EVP_statuses::FINALYZED) 
+        return make_error<bool>(EVP_eType::FINALIZED_OBJECT);
     
     int i = EVP_DigestFinal_ex(
         ctx_.get(),
@@ -162,36 +116,36 @@ crypto::SHA_256::finalyze() {
         &hash_len
     );
 
-    if (i == 1) status = SHA256_status::FINALYZED;
-    return make_error<bool>(i==1?SHA256_eType::NO_ERROR: SHA256_eType::UNKNOWN);
+    if (i == 1) status = EVP_statuses::FINALYZED;
+    return make_error<bool>(i==1?EVP_eType::NO_ERROR: EVP_eType::UNKNOWN);
 }
 
 // Get bytes buffer
 [[nodiscard]]
-ReturnResult<bytes_buf, crypto::SHA256_eType>
+ReturnResult<bytes_buf, crypto::EVP_eType>
 crypto::SHA_256::get_bytes() {
 
-    if (status == SHA256_status::ERROR)
+    if (status == EVP_statuses::ERROR)
         return make_error<bytes_buf>(error);
-    else if (status == SHA256_status::NOT_READY)
-        return make_error<bytes_buf>(SHA256_eType::NOT_READY_OBJECT);
-    else if (status == SHA256_status::READY_TO_DATA)
-        return make_error<bytes_buf>(SHA256_eType::UNREADY_DATA);
+    else if (status == EVP_statuses::NOT_READY)
+        return make_error<bytes_buf>(EVP_eType::NOT_READY_OBJECT);
+    else if (status == EVP_statuses::READY_TO_DATA)
+        return make_error<bytes_buf>(EVP_eType::UNREADY_DATA);
 
-    return {true,SHA256_eType::NO_ERROR,"",hash};
+    return {true,EVP_eType::NO_ERROR,"",hash};
 }
 
 // Get hix degest
 [[nodiscard]]
-ReturnResult<std::string, crypto::SHA256_eType>
+ReturnResult<std::string, crypto::EVP_eType>
 crypto::SHA_256::get_hex() {
 
-    if (status == SHA256_status::ERROR)
+    if (status == EVP_statuses::ERROR)
         return make_error<std::string>(error);
-    else if (status == SHA256_status::NOT_READY)
-        return make_error<std::string>(SHA256_eType::NOT_READY_OBJECT);
-    else if (status == SHA256_status::READY_TO_DATA)
-        return make_error<std::string>(SHA256_eType::UNREADY_DATA);
+    else if (status == EVP_statuses::NOT_READY)
+        return make_error<std::string>(EVP_eType::NOT_READY_OBJECT);
+    else if (status == EVP_statuses::READY_TO_DATA)
+        return make_error<std::string>(EVP_eType::UNREADY_DATA);
 
 
     std::stringstream ss;
@@ -202,25 +156,25 @@ crypto::SHA_256::get_hex() {
            << static_cast<int>(hash[i]);
     }
 
-    return {true,SHA256_eType::NO_ERROR,"",ss.str()};
+    return {true,EVP_eType::NO_ERROR,"",ss.str()};
 }
 
 // Get basic base64 format hash
 [[nodiscard]]
-ReturnResult<std::string, crypto::SHA256_eType> 
+ReturnResult<std::string, crypto::EVP_eType> 
 crypto::SHA_256::get_base64() {
 
-    if (status == SHA256_status::ERROR)
+    if (status == EVP_statuses::ERROR)
         return make_error<std::string>(error);
-    else if (status == SHA256_status::NOT_READY)
-        return make_error<std::string>(SHA256_eType::NOT_READY_OBJECT);
-    else if (status == SHA256_status::READY_TO_DATA)
-        return make_error<std::string>(SHA256_eType::UNREADY_DATA);
+    else if (status == EVP_statuses::NOT_READY)
+        return make_error<std::string>(EVP_eType::NOT_READY_OBJECT);
+    else if (status == EVP_statuses::READY_TO_DATA)
+        return make_error<std::string>(EVP_eType::UNREADY_DATA);
 
     auto b64_data = crypto::B64_encode(hash);
     return {
         b64_data.success,
-        b64_data?SHA256_eType::NO_ERROR: SHA256_eType::B64_ERROR,
+        b64_data?EVP_eType::NO_ERROR: EVP_eType::B64_ERROR,
         b64_data.message,
         b64_data.value
     };

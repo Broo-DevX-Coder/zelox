@@ -37,6 +37,10 @@ using byte = unsigned char;
 // Bytes buffer
 using bytes_buf = std::vector<byte>;
 
+// Bytes array
+template <std::size_t N>
+using bytes_arr = std::array<byte, N>;
+
 // ==================================================================
 // Structs
 // ==================================================================
