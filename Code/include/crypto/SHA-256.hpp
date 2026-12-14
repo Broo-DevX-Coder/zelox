@@ -40,7 +40,7 @@ namespace crypto
     */
     class API SHA_256 {
         private:
-            EvpPtr ctx_; // The EVP context of OpenSSL
+            EvpMD_Ptr ctx_; // The EVP context of OpenSSL
             bytes_buf hash; // The final hash
             EVP_statuses status = EVP_statuses::NOT_READY; // The curent status of object
             EVP_eType error = EVP_eType::NO_ERROR; // The error code if there is an error
@@ -66,12 +66,7 @@ namespace crypto
             /// @brief Update data by bytes buffer
             /// @param data data as a buffer of bytes 
             /// @return result that hows status of operation
-            ReturnResult<bool, EVP_eType> update_data(const std::vector<byte>& data); 
-            
-            /// @brief Update data by normal string
-            /// @param data data as a normal string
-            /// @return result that hows status of operation
-            ReturnResult<bool, EVP_eType> update_via_str(const std::string& data);
+            ReturnResult<bool, EVP_eType> update_data(const bytes_buf& data); 
 
             /// @brief Get the final result of hashing
             /// @return The result of operation

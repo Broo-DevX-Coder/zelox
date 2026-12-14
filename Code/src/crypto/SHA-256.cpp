@@ -17,7 +17,7 @@
 // Constructure
 crypto::SHA_256::SHA_256() {
     hash.resize(32);
-    ctx_ =  EvpPtr(EVP_MD_CTX_new());
+    ctx_ =  EvpMD_Ptr(EVP_MD_CTX_new());
     if (!ctx_) {
         status = EVP_statuses::ERROR;
         error = EVP_eType::MEMORY_ERROR;
@@ -31,7 +31,7 @@ crypto::SHA_256::SHA_256() {
 ReturnResult<bool ,crypto::EVP_eType>
 crypto::SHA_256::initialyze() {
     if (status == EVP_statuses::ERROR) 
-        return make_error<bool>(error);
+        return make_evp_error<bool>(error);
 
     int re = EVP_DigestInit_ex(
         ctx_.get(),
@@ -42,13 +42,13 @@ crypto::SHA_256::initialyze() {
     if (re != 1) {
         status = EVP_statuses::ERROR;
         error = EVP_eType::MEMORY_ERROR;
-        return make_error<bool>(error);
+        return make_evp_error<bool>(error);
     } else {
         hash_len = 0;
         hash.assign(32,0);
         status = EVP_statuses::READY_TO_DATA;
         error = EVP_eType::NO_ERROR;
-        return make_error<bool>(error);
+        return make_evp_error<bool>(error);
     }
 }
 
@@ -58,13 +58,13 @@ crypto::SHA_256::update_data(
     const bytes_buf& data
 ) {
     if (status == EVP_statuses::ERROR)
-        return make_error<bool>(error);
+        return make_evp_error<bool>(error);
     else if (status == EVP_statuses::NOT_READY)
-        return make_error<bool>(EVP_eType::NOT_READY_OBJECT);
+        return make_evp_error<bool>(EVP_eType::NOT_READY_OBJECT);
     else if (data.empty()) 
-        return make_error<bool>(EVP_eType::NO_DATA_TO_WORK);
+        return make_evp_error<bool>(EVP_eType::NO_DATA_TO_WORK);
     else if (status == EVP_statuses::FINALYZED) 
-        return make_error<bool>(EVP_eType::FINALIZED_OBJECT);
+        return make_evp_error<bool>(EVP_eType::FINALIZED_OBJECT);
 
 
     int i = EVP_DigestUpdate(
@@ -73,30 +73,7 @@ crypto::SHA_256::update_data(
         data.size()
     );
 
-    return make_error<bool>(i==1?EVP_eType::NO_ERROR: EVP_eType::UNKNOWN);
-}
-
-// Update data via string
-ReturnResult<bool, crypto::EVP_eType> 
-crypto::SHA_256::update_via_str(
-    const std::string& data
-) {
-    if (status == EVP_statuses::ERROR)
-        return make_error<bool>(error);
-    else if (status == EVP_statuses::NOT_READY)
-        return make_error<bool>(EVP_eType::NOT_READY_OBJECT);
-    else if (data.empty()) 
-        return make_error<bool>(EVP_eType::NO_DATA_TO_WORK);
-    else if (status == EVP_statuses::FINALYZED) 
-        return make_error<bool>(EVP_eType::FINALIZED_OBJECT);
-
-    int i = EVP_DigestUpdate(
-        ctx_.get(),
-        data.data(),
-        data.size()
-    );
-
-    return make_error<bool>(i==1?EVP_eType::NO_ERROR: EVP_eType::UNKNOWN);
+    return make_evp_error<bool>(i==1?EVP_eType::NO_ERROR: EVP_eType::UNKNOWN);
 }
 
 // Finalyze 
@@ -104,11 +81,11 @@ ReturnResult<bool, crypto::EVP_eType>
 crypto::SHA_256::finalyze() {
 
     if (status == EVP_statuses::ERROR)
-        return make_error<bool>(error);
+        return make_evp_error<bool>(error);
     else if (status == EVP_statuses::NOT_READY)
-        return make_error<bool>(EVP_eType::NOT_READY_OBJECT);
+        return make_evp_error<bool>(EVP_eType::NOT_READY_OBJECT);
     else if (status == EVP_statuses::FINALYZED) 
-        return make_error<bool>(EVP_eType::FINALIZED_OBJECT);
+        return make_evp_error<bool>(EVP_eType::FINALIZED_OBJECT);
     
     int i = EVP_DigestFinal_ex(
         ctx_.get(),
@@ -117,7 +94,7 @@ crypto::SHA_256::finalyze() {
     );
 
     if (i == 1) status = EVP_statuses::FINALYZED;
-    return make_error<bool>(i==1?EVP_eType::NO_ERROR: EVP_eType::UNKNOWN);
+    return make_evp_error<bool>(i==1?EVP_eType::NO_ERROR: EVP_eType::UNKNOWN);
 }
 
 // Get bytes buffer
@@ -126,11 +103,11 @@ ReturnResult<bytes_buf, crypto::EVP_eType>
 crypto::SHA_256::get_bytes() {
 
     if (status == EVP_statuses::ERROR)
-        return make_error<bytes_buf>(error);
+        return make_evp_error<bytes_buf>(error);
     else if (status == EVP_statuses::NOT_READY)
-        return make_error<bytes_buf>(EVP_eType::NOT_READY_OBJECT);
+        return make_evp_error<bytes_buf>(EVP_eType::NOT_READY_OBJECT);
     else if (status == EVP_statuses::READY_TO_DATA)
-        return make_error<bytes_buf>(EVP_eType::UNREADY_DATA);
+        return make_evp_error<bytes_buf>(EVP_eType::UNREADY_DATA);
 
     return {true,EVP_eType::NO_ERROR,"",hash};
 }
@@ -141,11 +118,11 @@ ReturnResult<std::string, crypto::EVP_eType>
 crypto::SHA_256::get_hex() {
 
     if (status == EVP_statuses::ERROR)
-        return make_error<std::string>(error);
+        return make_evp_error<std::string>(error);
     else if (status == EVP_statuses::NOT_READY)
-        return make_error<std::string>(EVP_eType::NOT_READY_OBJECT);
+        return make_evp_error<std::string>(EVP_eType::NOT_READY_OBJECT);
     else if (status == EVP_statuses::READY_TO_DATA)
-        return make_error<std::string>(EVP_eType::UNREADY_DATA);
+        return make_evp_error<std::string>(EVP_eType::UNREADY_DATA);
 
 
     std::stringstream ss;
@@ -165,11 +142,11 @@ ReturnResult<std::string, crypto::EVP_eType>
 crypto::SHA_256::get_base64() {
 
     if (status == EVP_statuses::ERROR)
-        return make_error<std::string>(error);
+        return make_evp_error<std::string>(error);
     else if (status == EVP_statuses::NOT_READY)
-        return make_error<std::string>(EVP_eType::NOT_READY_OBJECT);
+        return make_evp_error<std::string>(EVP_eType::NOT_READY_OBJECT);
     else if (status == EVP_statuses::READY_TO_DATA)
-        return make_error<std::string>(EVP_eType::UNREADY_DATA);
+        return make_evp_error<std::string>(EVP_eType::UNREADY_DATA);
 
     auto b64_data = crypto::B64_encode(hash);
     return {

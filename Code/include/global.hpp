@@ -26,6 +26,7 @@
 #include <vector>
 #include <memory>
 #include <array>
+#include <algorithm>
 
 // ==================================================================
 // Types
@@ -34,12 +35,69 @@
 // One raw byte
 using byte = unsigned char;
 
-// Bytes buffer
-using bytes_buf = std::vector<byte>;
-
 // Bytes array
 template <std::size_t N>
-using bytes_arr = std::array<byte, N>;
+struct bytes_arr: public std::array<byte, N> {
+    using std::array<byte, N>::array; // Use all parent's constructures
+
+    /// @brief Create the array of from a string
+    /// @param s_ String
+    bytes_arr(const std::string& s_) {
+        this->fill(0x00);
+        const size_t count = std::min(N, s_.size());
+        std::copy_n(s_.begin(), count, this->begin());
+    }
+
+    /// @brief Constructure of normal bytes array (all byts are 0x00)
+    constexpr bytes_arr() noexcept { this->fill(0x00); }
+
+    /// @brief convert the array of bytes to a string
+    operator std::string() const {
+        return std::string(this->begin(), this->end());
+    }
+
+    /// @brief Is the array empty ??
+    explicit operator bool() const noexcept {
+        return !std::ranges::all_of(*this, [](byte b){return b == 0x00;});
+    } 
+};
+
+/// @brief The bytes buffer (vector of unsigned chars)
+struct API bytes_buf: public std::vector<byte> {
+    using std::vector<byte>::vector; // Get all constructures
+
+    /// @brief Create the bytes vector from bytes array
+    /// @tparam N Size of array
+    /// @param a_ The array
+    template<std::size_t N>
+    bytes_buf(const bytes_arr<N>& a_):
+        std::vector<byte>(a_.begin(),a_.end()) {}
+
+    /// @brief Create the bytes vector from string
+    /// @param a_ The string object
+    bytes_buf(const std::string& s_):
+        std::vector<byte>(s_.begin(),s_.end()) {}
+
+    /// @brief Convert the vector to an array of N element
+    /// @tparam N Size of array
+    template<std::size_t N>
+    operator bytes_arr<N>() const {
+        bytes_arr<N> arr{};
+        const size_t M = std::min(N, this->size());
+        std::copy_n(this->begin(), M, arr.begin());
+        return arr;
+    }
+ 
+    /// @brief Convert the vector to a string
+    operator std::string() const {
+        return std::string(this->begin(), this->end());
+    }
+
+    /// @brief Is the vector empty ??
+    explicit operator bool() const noexcept {
+        return !this->empty() && !std::ranges::all_of(*this, [](byte b){return b == 0x00;});
+    } 
+};
 
 // ==================================================================
 // Structs
@@ -51,7 +109,7 @@ using bytes_arr = std::array<byte, N>;
  * @tparam ErrorT the specificated error type for every returner
  */
 template<typename ValueT, typename ErrorT> 
-struct API ReturnResult {
+struct ReturnResult {
     bool success; ///< is the return seccess
     ErrorT error_type; ///< the error specification
     std::string message; ///< message from returner

@@ -34,27 +34,27 @@ namespace crypto
     /// @brief The curent operation of AES-256-GCM operation
     enum class AES_256_GCM_operations {
         ENCRIPTION, ///< Encrypting normal data
-        DECRIPTION ///< Decriting encripted data
+        DECRIPTION, ///< Decriting encripted data
     };
     
     /// @struct AES_256_GCM_Encryption
     /// @brief All AES-256-GCM encription results
-    struct API AES_256_GCM_Encryption {
+    struct API AES_256_GCM_Encryption_out {
         bytes_arr<16> tag; ///< The tag of encrypted data (needed for verification)
         bytes_arr<12> iv; ///< The temp salt that added to algorithm during operation (needed to decrypt)
         bytes_buf data; ///< Encription result
         std::string B64_tag; ///< The tag of encrypted data (needed for verification) by Base64 format
         std::string B64_iv; ///< The temp salt that added to algorithm during operation (needed to decrypt) by Base64 format
         std::string B64_data; ///< Encription result by Base64 format
-        int output_len; ///< Encription result lenght
+        size_t output_len; ///< Encription result lenght
     };
 
     /// @struct AES_256_GCM_Decryption
     /// @brief All AES-256-GCM decription results 
-    struct API AES_256_GCM_Decryption {
+    struct API AES_256_GCM_Decryption_out {
         bytes_buf data; ///< Decryption result
         std::string B64_data; ///< Decryption result by Base64 format
-        int output_len; ///< Decryption result leght
+        size_t output_len; ///< Decryption result leght
     };
 
     /*  
@@ -68,34 +68,83 @@ namespace crypto
     */
     class API AES_256_GCM {
         private:
-            EvpPtr ctx_; // Cipher context
+            Evp_Cipher_Ptr ctx_; // Cipher context
 
             bytes_arr<32> key_; // Key of cipher
             bytes_arr<12> iv_; // iv or nonce
             bytes_arr<16> tag_; // tag of cipher
 
             bytes_buf output; // output of operaion
-            int output_len = 0; // output len
+            size_t output_len = 0; // output len
+            size_t input_len = 0; // The data inputt lenth
 
             AES_256_GCM_operations curent_operation; // The curent operation
-            int input_len = 0; // The data inputt lenth
-
             EVP_statuses status = EVP_statuses::NOT_READY; // The Curent operation
-            EVP_eType error = EVP_eType::NO_ERROR;
+            EVP_eType error = EVP_eType::NO_ERROR; // The curent error code
+
+            /// @brief Is the object need more data to start work
+            bool need_more_data() noexcept {
+                if (!(key_ && iv_ && (tag_ || curent_operation == AES_256_GCM_operations::ENCRIPTION)) && (status != EVP_statuses::NOT_READY || status != EVP_statuses::FINALYZED || status != EVP_statuses::ERROR))
+                    status = EVP_statuses::NEED_MORE_DATA;
+                return !(key_ && iv_ && (tag_ || curent_operation == AES_256_GCM_operations::ENCRIPTION));
+            }
+
+            /// @brief get the needed data
+            EVP_eType needed_setting() const noexcept {
+                if (!key_) return EVP_eType::KEY_NOT_READY;
+                else if (!iv_) return EVP_eType::IV_NOT_READY;
+                else if (!tag_ && curent_operation == AES_256_GCM_operations::DECRIPTION) return EVP_eType::TAG_NOT_READY;
+                else return EVP_eType::NO_ERROR;
+            }
 
         public:
+            /// @brief Constructure of class, used to initialize context with key
+            /// @param key The key Size = 32 byte
+            /// @param operation The operation
+            AES_256_GCM(const bytes_arr<32>& key,AES_256_GCM_operations operation);
             
-            AES_256_GCM(const bytes_arr<32>& key,int operation); // Constructure of class, used to initialize context with key, use rand_iv = false for decription
-            
+            AES_256_GCM(AES_256_GCM&) = delete;
             ~AES_256_GCM() = default; // Free the memory and delete object
             AES_256_GCM& operator=(const AES_256_GCM&) = delete; // The user of this object can't copy the object
+
+            /// @brief Reinitialyze the cipher context without recreation
+            /// @param operation The needed operation
+            /// @return refresh result (success/error)
+            ReturnResult<bool, EVP_eType> refresh(AES_256_GCM_operations operation);
+
+            /// @brief Get the status of the object
+            EVP_statuses get_status() const noexcept {return status;}
+
+            /// @brief Get the error code
+            EVP_eType get_error() const noexcept {return error;}
+            explicit operator bool() const noexcept {return error == EVP_eType::NO_ERROR;}
+
+            /// @brief initialyze cipher key
+            /// @param key cipher key (32 byte)
+            /// @return initialyze result (success/error)
+            ReturnResult<bool, EVP_eType> initialyze_key(const bytes_arr<32>& key);
+
+            /// @brief initialyze cipher iv (when curent_operation is encryption, replaced by randome input)
+            /// @param iv cipher iv (12 byte)
+            /// @return initialyze result (success/error)
+            ReturnResult<bool, EVP_eType> initialyze_iv(const bytes_arr<12>& iv);
+
+            /// @brief initialyze cipher tag (ignored when curent_operation is encryption)
+            /// @param tag cipher tag (16 byte)
+            /// @return initialyze result (success/error)
+            ReturnResult<bool, EVP_eType> initialyze_tag(const bytes_arr<16>& tag);
             
-            void initialize_decrypt(const bytes_arr<12>&  iv, const bytes_arr<16>& tag); // Intialize the iv and tag for decription
-            void update_data(const bytes_buf& data); // Update the buffer of data
-            void update_data_via_str(const std::string& data); // Update the buffer of data
+            /// @brief Add data to algorithm (encryption/decryption)
+            /// @param data The raw data (buffer of bytes)
+            /// @return The adding result (normal/error in addinf data)
+            ReturnResult<bool, EVP_eType> update_data(const bytes_buf& data);
             
-            AES_256_GCM_Encryption encrypt(); // Get the encription result
-            AES_256_GCM_Decryption decrypt(); // Get the result of decription
-            
+            /// @brief Get the encription result
+            /// @return Result of operation (data/error)
+            ReturnResult<AES_256_GCM_Encryption_out, EVP_eType> encrypt();
+
+            /// @brief Get the result of decription
+            /// @return Result of operation (data/error)
+            ReturnResult<AES_256_GCM_Decryption_out, EVP_eType> decrypt();
     };
 }
