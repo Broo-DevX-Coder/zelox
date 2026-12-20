@@ -5,21 +5,26 @@ file(GLOB_RECURSE APP_SOURCES
 
 # Create the target
 add_executable(
-    zelox-redirector
+    zelox
     ${APP_SOURCES}
 )
 
 # Add include files to executable
 target_include_directories(
-    zelox-redirector
+    zelox
     PRIVATE
     ../include
     ../libraries
 )
 
 target_link_libraries(
-    zelox-redirector
+    zelox
     PRIVATE
-    ixwebsocket::ixwebsocket OpenSSL::SSL OpenSSL::Crypto ZLIB::ZLIB pthread
+
+    # Installed libraries
+    OpenSSL::SSL OpenSSL::Crypto 
+    ZLIB::ZLIB pthread
+
+    # Local libraries
     crypto
 )

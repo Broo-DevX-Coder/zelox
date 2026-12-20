@@ -21,6 +21,9 @@ void run_aes_gcm_tests() {
 
     // Pass an empty array; ENCRIPTION mode generates a secure random IV internally
     auto iv_res = cipher.initialyze_iv(bytes_arr<12>{});
+    if (!iv_res)
+        std::cout << iv_res.message << '\n' ;
+
     assert(iv_res && "Failed to initialize IV");
 
     // Split plaintext into two chunks to verify streaming update_data()
@@ -44,7 +47,7 @@ void run_aes_gcm_tests() {
     // =========================================================================
     assert(cipher.refresh(AES_256_GCM_operations::DECRIPTION) && "Refresh failed");
     assert(cipher.initialyze_key(key) && "Re-initializing key failed");
-    assert(cipher.initialyze_iv(enc_res.value.iv) && "Initializing IV for decryption failed");
+    assert(cipher.initialyze_iv(enc_res.value.iv, true) && "Initializing IV for decryption failed");
     assert(cipher.initialyze_tag(enc_res.value.tag) && "Initializing Tag for decryption failed");
 
     assert(cipher.update_data(enc_res.value.data) && "Decryption update_data failed");
@@ -66,7 +69,7 @@ void run_aes_gcm_tests() {
 
     assert(cipher.refresh(AES_256_GCM_operations::DECRIPTION));
     assert(cipher.initialyze_key(key));
-    assert(cipher.initialyze_iv(enc_res.value.iv));
+    assert(cipher.initialyze_iv(enc_res.value.iv, true));
     assert(cipher.initialyze_tag(enc_res.value.tag));
     assert(cipher.update_data(tampered_data));
 

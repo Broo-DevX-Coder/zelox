@@ -4,7 +4,7 @@ set(ToolSOVersion 1)
 
 # Base settings for the project
 cmake_minimum_required(VERSION 3.20)
-project(zelox-redirector LANGUAGES CXX VERSION ${ToolVersion})
+project(zelox LANGUAGES CXX VERSION ${ToolVersion})
 
 # C++ Standard settings
 set(CMAKE_CXX_STANDARD 20)
@@ -36,6 +36,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND NOT MSVC)
     add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
     add_link_options(-fsanitize=address,undefined)
+    enable_testing()
 endif()
 
 # Find required packages
@@ -48,3 +49,8 @@ find_package(ZLIB REQUIRED)
 # Add Directories for files
 add_subdirectory(src)
 add_subdirectory(app)
+
+# Add tests
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+    add_subdirectory(TESTS)
+endif()

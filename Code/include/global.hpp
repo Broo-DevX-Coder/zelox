@@ -59,7 +59,14 @@ struct bytes_arr: public std::array<byte, N> {
     /// @brief Is the array empty ??
     explicit operator bool() const noexcept {
         return !std::ranges::all_of(*this, [](byte b){return b == 0x00;});
-    } 
+    }
+
+    /// @brief Show if array is empty or all is 0x00
+    constexpr bool empty() const noexcept {
+        return 
+            std::ranges::all_of(*this, [](byte b){return b == 0x00;}) ||
+            this->size() == 0;
+    }
 };
 
 /// @brief The bytes buffer (vector of unsigned chars)

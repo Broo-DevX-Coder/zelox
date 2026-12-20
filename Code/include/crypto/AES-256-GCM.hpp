@@ -84,7 +84,7 @@ namespace crypto
 
             /// @brief Is the object need more data to start work
             bool need_more_data() noexcept {
-                if (!(key_ && iv_ && (tag_ || curent_operation == AES_256_GCM_operations::ENCRIPTION)) && (status != EVP_statuses::NOT_READY || status != EVP_statuses::FINALYZED || status != EVP_statuses::ERROR))
+                if (!(key_ && iv_ && (tag_ || curent_operation == AES_256_GCM_operations::ENCRIPTION)) && (status != EVP_statuses::NOT_READY && status != EVP_statuses::FINALYZED && status != EVP_statuses::ERROR))
                     status = EVP_statuses::NEED_MORE_DATA;
                 return !(key_ && iv_ && (tag_ || curent_operation == AES_256_GCM_operations::ENCRIPTION));
             }
@@ -124,10 +124,11 @@ namespace crypto
             /// @return initialyze result (success/error)
             ReturnResult<bool, EVP_eType> initialyze_key(const bytes_arr<32>& key);
 
-            /// @brief initialyze cipher iv (when curent_operation is encryption, replaced by randome input)
+            /// @brief initialyze cipher iv
             /// @param iv cipher iv (12 byte)
+            /// @param force_manual_iv Force enter manual iv
             /// @return initialyze result (success/error)
-            ReturnResult<bool, EVP_eType> initialyze_iv(const bytes_arr<12>& iv);
+            ReturnResult<bool, EVP_eType> initialyze_iv(const bytes_arr<12>& iv={}, bool force_manual_iv=false);
 
             /// @brief initialyze cipher tag (ignored when curent_operation is encryption)
             /// @param tag cipher tag (16 byte)

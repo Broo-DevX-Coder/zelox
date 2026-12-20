@@ -35,7 +35,7 @@ crypto::AES_256_GCM::AES_256_GCM(
 
     // Initialyze iv when operation is encryption
     if (operation == AES_256_GCM_operations::ENCRIPTION)
-        initialyze_iv({});
+        initialyze_iv();
 }
 
 // ==================================================================
@@ -83,6 +83,10 @@ crypto::AES_256_GCM::refresh(
         return make_evp_error<bool>(error);
     }
 
+    // Change object status
+    status = EVP_statuses::NEED_MORE_DATA;
+    error = EVP_eType::NO_ERROR;
+
     need_more_data();
     return make_evp_error<bool>(EVP_eType::NO_ERROR);
 }
@@ -125,7 +129,10 @@ crypto::AES_256_GCM::initialyze_key(const bytes_arr<32>& key) {
 // ==================================================================
 
 ReturnResult<bool, crypto::EVP_eType> 
-crypto::AES_256_GCM::initialyze_iv(const bytes_arr<12>& iv) {
+crypto::AES_256_GCM::initialyze_iv(
+    const bytes_arr<12>& iv,
+    bool force_manual_iv
+) {
     if (status == EVP_statuses::ERROR)
         return make_evp_error<bool>(error);
     else if (status == EVP_statuses::NOT_READY)
@@ -134,7 +141,9 @@ crypto::AES_256_GCM::initialyze_iv(const bytes_arr<12>& iv) {
         return make_evp_error<bool>(EVP_eType::FINALIZED_OBJECT);
 
     // Set iv value
-    if (curent_operation != AES_256_GCM_operations::DECRIPTION) {
+    if (force_manual_iv) {
+        iv_ = iv;
+    } else {
         int r = RAND_bytes(
             iv_.data(),
             iv_.size()
@@ -144,8 +153,6 @@ crypto::AES_256_GCM::initialyze_iv(const bytes_arr<12>& iv) {
             error = EVP_eType::MEMORY_ERROR;
             return make_evp_error<bool>(error);
         }
-    } else {
-        iv_ = iv;
     }
 
     // Put iv to Cipher context
