@@ -3,9 +3,6 @@
 // ==================================================================
 
 // == Libs ==
-#include <string>
-#include <vector>
-#include <unordered_map>
 #include <gtest/gtest.h>
 
 // == Locals ==
@@ -170,7 +167,7 @@ TEST(Crypto, HexDecode_Expected_values) {
         auto h2b_result = crypto::hex2bytes(str);
 
         // Outoouts verification
-        EXPECT_TRUE(h2b_result);
+        ASSERT_TRUE(h2b_result);
         EXPECT_EQ(
             h2b_result.value,
             b_buf
@@ -187,7 +184,7 @@ TEST(Crypto, HexEncode_Expected_values) {
         auto b2h_result = crypto::hex_digest(b_buf);
 
         // Outoouts verification
-        EXPECT_TRUE(b2h_result);
+        ASSERT_TRUE(b2h_result);
         EXPECT_EQ(
             b2h_result.value,
             str
@@ -205,7 +202,7 @@ TEST(Crypto, HexDecode_expect_invalide_format) {
 
     for (const auto& value: HexDecode_Invalid) {
         auto h2b_result = crypto::hex2bytes(value);
-        EXPECT_FALSE(h2b_result);
+        ASSERT_FALSE(h2b_result);
         EXPECT_EQ(h2b_result.error_type, crypto::HexDigest_eType::INVALIDE_HEX_DIGEST_FORMAT);
     }
 

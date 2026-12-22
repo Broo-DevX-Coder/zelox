@@ -26,7 +26,10 @@
 #include <vector>
 #include <memory>
 #include <array>
+#include <map>
+#include <unordered_map>
 #include <algorithm>
+#include <ostream>
 
 // ==================================================================
 // Types
@@ -67,6 +70,34 @@ struct bytes_arr: public std::array<byte, N> {
             std::ranges::all_of(*this, [](byte b){return b == 0x00;}) ||
             this->size() == 0;
     }
+
+    /// @brief Operator of comparition (equal) between normal string and bytes array  
+    friend bool operator== (const bytes_arr<N>& op1, const std::string& op2) {
+        // Test sizes
+        if (op1.size() != op2.size()) 
+            return false;
+        // Test values 
+        for (size_t i=0; i<op1.size(); i++) {
+            if (op1[i] != op2[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// @brief allow printing array of bytes in any output stream (std::cout ...)
+    friend std::ostream& operator<< (std::ostream& os, const bytes_arr<N>& buff) {
+        static constexpr char hex[] = "0123456789ABCDEF";
+
+        os << "{";
+        for (size_t i=0; i<buff.size(); i++) {
+            if (i>0) os << ", ";
+            os << "0x" << hex[buff[i] >> 4] << hex[buff[i] & 0x0f];
+        }
+        os << "}";
+
+        return os;
+    }
 };
 
 /// @brief The bytes buffer (vector of unsigned chars)
@@ -104,7 +135,54 @@ struct API bytes_buf: public std::vector<byte> {
     explicit operator bool() const noexcept {
         return !this->empty() && !std::ranges::all_of(*this, [](byte b){return b == 0x00;});
     } 
+
+    /// @brief Operator of comparition (equal) between normal string and bytes buffer  
+    friend bool operator== (const bytes_buf& op1, const std::string& op2) {
+        // Test sizes
+        if (op1.size() != op2.size()) 
+            return false;
+        // Test values 
+        for (size_t i=0; i<op1.size(); i++) {
+            if (op1[i] != op2[i]) {
+                return false;
+            }
+        }
+        return true;
+    }  
+
+    /// @brief allow printing buffer of bytes in any output stream (std::cout ...)
+    friend std::ostream& operator<< (std::ostream& os, const bytes_buf& buff) {
+        static constexpr char hex[] = "0123456789ABCDEF";
+
+        os << "{";
+        for (size_t i=0; i<buff.size(); i++) {
+            if (i>0) os << ", ";
+            os << "0x" << hex[buff[i] >> 4] << hex[buff[i] & 0x0f];
+        }
+        os << "}";
+
+        return os;
+    }
 };
+
+// ==================================================================
+// operators
+// ==================================================================
+
+template<size_t N>
+bool operator== (const bytes_buf& op1, const bytes_arr<N>& op2) {
+    // Test sizes
+    if (op1.size() != op2.size()) 
+        return false;
+
+    // Test values 
+    for (size_t i=0; i<op1.size(); i++) {
+        if (op1[i] != op2[i]) {
+            return false;
+        }
+    }
+    return true;
+}
 
 // ==================================================================
 // Structs
