@@ -65,7 +65,7 @@ namespace crypto
 
             /// @brief Update data by bytes buffer
             /// @param data data as a buffer of bytes 
-            /// @return result that hows status of operation
+            /// @return result that chows status of operation
             ReturnResult<bool, EVP_eType> update_data(const bytes_buf& data); 
 
             /// @brief Get the final result of hashing

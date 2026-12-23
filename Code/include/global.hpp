@@ -22,14 +22,23 @@
 // ==================================================================
 
 // == Libs ==
+
+// Data types ==
 #include <string>
 #include <vector>
-#include <memory>
 #include <array>
 #include <map>
 #include <unordered_map>
+
+// I/O streams
+#include <iostream>
+#include <sstream>
+
+// Others
+#include <memory>
 #include <algorithm>
-#include <ostream>
+#include <iomanip>
+
 
 // ==================================================================
 // Types
@@ -115,6 +124,14 @@ struct API bytes_buf: public std::vector<byte> {
     /// @param a_ The string object
     bytes_buf(const std::string& s_):
         std::vector<byte>(s_.begin(),s_.end()) {}
+
+    /// @brief Set all buffer bbytes to a value
+    /// @param b_ The byte value
+    void fill(byte b_) {
+        for (size_t i=0; i<this->size(); i++) {
+            data()[i] = b_;
+        }
+    }
 
     /// @brief Convert the vector to an array of N element
     /// @tparam N Size of array
@@ -202,3 +219,36 @@ struct ReturnResult {
 
     explicit operator bool() const noexcept {return success;} 
 };
+
+// ==================================================================
+// Helper functions
+// ==================================================================
+
+/// @brief Format strings safely so control chars (\0, \n, \r, \t) and non-ASCII bytes stay readable
+/// @param input A normal string
+/// @return The formatted string
+inline std::string format_str(const std::string& input) noexcept {
+    std::ostringstream oss;
+    oss << '"';
+    for (byte c : input) {
+        if (c == '\n') {
+            oss << "\\n";
+        } else if (c == '\r') {
+            oss << "\\r";
+        } else if (c == '\t') {
+            oss << "\\t";
+        } else if (c == '\0') {
+            oss << "\\0";
+        } else if (c >= 0x20 && c <= 0x7E) {
+            oss << static_cast<char>(c);
+        } else {
+            oss << "\\x"
+                << std::uppercase << std::hex
+                << std::setw(2) << std::setfill('0')
+                << static_cast<unsigned>(c)
+                << std::dec;
+        }
+    }
+    oss << '"';
+    return oss.str();
+}

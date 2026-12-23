@@ -137,34 +137,11 @@ const std::vector<std::string> invalid_base64_tests = {
     std::string("Zm9\x80", 4)
 };
 
-// Format strings safely so control chars (\0, \n, \r, \t) and non-ASCII bytes stay readable
-std::string format_str(const std::string& input) {
-    std::ostringstream oss;
-    oss << '"';
-    for (byte c : input) {
-        if (c == '\n') {
-            oss << "\\n";
-        } else if (c == '\r') {
-            oss << "\\r";
-        } else if (c == '\t') {
-            oss << "\\t";
-        } else if (c == '\0') {
-            oss << "\\0";
-        } else if (c >= 0x20 && c <= 0x7E) {
-            oss << static_cast<char>(c);
-        } else {
-            oss << "\\x"
-                << std::uppercase << std::hex
-                << std::setw(2) << std::setfill('0')
-                << static_cast<unsigned>(c)
-                << std::dec;
-        }
-    }
-    oss << '"';
-    return oss.str();
-}
-
 } // namespace
+
+// ==================================================================
+// Expected values
+// ==================================================================
 
 TEST(Crypto, Base64_Encode_expected_values) {
 

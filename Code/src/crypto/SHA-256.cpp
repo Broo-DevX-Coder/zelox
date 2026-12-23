@@ -6,32 +6,27 @@
 #include "crypto/SHA-256.hpp"
 #include "crypto/Base64.hpp"
 
-// == lib ==
-#include <sstream>
-#include <iomanip>
-
 // ==================================================================
 // SHA-256 functions
 // ==================================================================
 
 // Constructure
 crypto::SHA_256::SHA_256() {
-    hash.resize(32);
-    ctx_ =  EvpMD_Ptr(EVP_MD_CTX_new());
-    if (!ctx_) {
-        status = EVP_statuses::ERROR;
-        error = EVP_eType::MEMORY_ERROR;
-        return;
-    } 
-
     initialyze();
 }
 
 // Initialyze context
 ReturnResult<bool ,crypto::EVP_eType>
 crypto::SHA_256::initialyze() {
-    if (status == EVP_statuses::ERROR) 
+    hash.resize(32);
+    hash.fill(0x00);
+
+    ctx_ =  EvpMD_Ptr(EVP_MD_CTX_new());
+    if (!ctx_) {
+        status = EVP_statuses::ERROR;
+        error = EVP_eType::MEMORY_ERROR;
         return make_evp_error<bool>(error);
+    }
 
     int re = EVP_DigestInit_ex(
         ctx_.get(),
