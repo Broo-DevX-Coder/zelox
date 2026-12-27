@@ -7,6 +7,8 @@
 
 // == Locals ==
 #include "crypto/SHA-256.hpp"
+#include "crypto/Base64.hpp"
+#include "crypto/HexDigest.hpp"
 
 // ==================================================================
 // Static values & helpers
@@ -146,6 +148,19 @@ TEST(Crypto, SHA256_expected_hashes) {
             EXPECT_TRUE(res) << "Input:" << format_str(val) << " Message:" <<  res.message << "Test:" << "Crypto.SHA256_expected_hashes" << " Step:get_bytes" <<'\n';
 
             EXPECT_EQ(res.value, hash) << "Input:" << format_str(val) << "Expected:" << hash << " Message:" <<  res.message << " Test:" << "Crypto.SHA256_expected_hashes" << " Step:get_bytes" <<'\n';
+
+            auto b64_c_res = crypto::B64_encode(hash);
+            EXPECT_TRUE(b64_c_res) << "Input:" << hash << " Message:" <<  b64_c_res.message << "Test:" << "Crypto.SHA256_expected_hashes" << " Step:real_convert_to_base64" <<'\n';
+
+            auto b64_r = hash_obj.get_base64();
+            EXPECT_TRUE(b64_r) << "Input:" << hash << " Message:" <<  b64_r.message << "Test:" << "Crypto.SHA256_expected_hashes" << " Step:get_base64_result" <<'\n';
+
+            EXPECT_EQ(b64_c_res.value, b64_r.value) << "Input:" << format_str(b64_r.value) << "Expected:" << format_str(b64_c_res.value) << " Test:" << "Crypto.SHA256_expected_hashes" << " Step:compare_base64_output" <<'\n';
+
+            auto hex_r = hash_obj.get_hex();
+            EXPECT_TRUE(hex_r) << "Input:" << hash << " Message:" <<  b64_r.message << "Test:" << "Crypto.SHA256_expected_hashes" << " Step:get_hex_result" <<'\n';
+            
+            EXPECT_EQ(hex_r.value, crypto::hex_digest(hash).value) << "Input:" << format_str(hex_r.value) << "Expected:" << format_str(crypto::hex_digest(hash).value) << " Test:" << "Crypto.SHA256_expected_hashes" << " Step:compare_HexDigest_output" <<'\n';
     }}
 }
 

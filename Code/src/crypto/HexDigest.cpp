@@ -13,7 +13,7 @@
 ReturnResult<std::string, crypto::HexDigest_eType> 
 crypto::hex_digest (
     const bytes_buf& input
-) {
+) noexcept {
 
     std::stringstream ss;
     for (int i=0;i<input.size();i++) {

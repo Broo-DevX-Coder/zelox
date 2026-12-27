@@ -5,6 +5,7 @@
 // == Local ==
 #include "crypto/AES-256-GCM.hpp"
 #include "crypto/Base64.hpp"
+#include "crypto/HexDigest.hpp"
 
 // == OpenSSl ==
 #include <openssl/rand.h>
@@ -65,6 +66,9 @@ crypto::AES_256_GCM::refresh(
     input_len = 0;
     output_len = 0;
     output.clear();
+    has_key_ = false;
+    has_iv_ = false;
+    has_tag_ = false;
 
     // Set encription/decription context settings
     if (operation == AES_256_GCM_operations::ENCRIPTION) {
@@ -119,6 +123,7 @@ crypto::AES_256_GCM::initialyze_key(const bytes_arr<32>& key) {
         return make_evp_error<bool>(error);
     }
 
+    has_key_ = true;
     need_more_data();
     return make_evp_error<bool>(EVP_eType::NO_ERROR);
 }
@@ -140,14 +145,10 @@ crypto::AES_256_GCM::initialyze_iv(
     else if (status == EVP_statuses::FINALYZED)
         return make_evp_error<bool>(EVP_eType::FINALIZED_OBJECT);
 
-    // Set iv value
-    if (force_manual_iv) {
+    if (force_manual_iv || curent_operation == AES_256_GCM_operations::DECRIPTION) {
         iv_ = iv;
     } else {
-        int r = RAND_bytes(
-            iv_.data(),
-            iv_.size()
-        );
+        int r = RAND_bytes(iv_.data(), iv_.size());
         if (r != 1) {
             status = EVP_statuses::ERROR;
             error = EVP_eType::MEMORY_ERROR;
@@ -170,6 +171,7 @@ crypto::AES_256_GCM::initialyze_iv(
         return make_evp_error<bool>(error);
     }
 
+    has_iv_ = true;
     need_more_data();
     return make_evp_error<bool>(EVP_eType::NO_ERROR);
 }
@@ -206,6 +208,7 @@ crypto::AES_256_GCM::initialyze_tag(const bytes_arr<16>& tag) {
         return make_evp_error<bool>(error);
     }
 
+    has_tag_ = true;
     need_more_data();
     return make_evp_error<bool>(EVP_eType::NO_ERROR);
 }
@@ -280,8 +283,6 @@ crypto::AES_256_GCM::encrypt() {
         return make_evp_error<AES_256_GCM_Encryption_out>(EVP_eType::NOT_READY_OBJECT);
     else if (status == EVP_statuses::FINALYZED)
         return make_evp_error<AES_256_GCM_Encryption_out>(EVP_eType::FINALIZED_OBJECT);
-    else if (input_len == 0)
-        return make_evp_error<AES_256_GCM_Encryption_out>(EVP_eType::NO_DATA_TO_WORK);
     else if (curent_operation != AES_256_GCM_operations::ENCRIPTION)
         return make_evp_error<AES_256_GCM_Encryption_out>(EVP_eType::UNALLOWED_OPERATION);
     else if (need_more_data())
@@ -327,15 +328,18 @@ crypto::AES_256_GCM::encrypt() {
         tag_b64.value,
         iv_b64.value,
         data_b64.value,
+        crypto::hex_digest(tag_).value,
+        crypto::hex_digest(iv_).value,
+        crypto::hex_digest(output).value,
         output_len
     });
 
-    if (!tag_b64 || !iv_b64 || !data_b64){
+    if ((!tag_b64 || !iv_b64 || !data_b64) && input_len != 0){
         std::string msg;
         if (!tag_b64) msg = tag_b64.message;
         if (!iv_b64) msg = iv_b64.message;
         if (!data_b64) msg = data_b64.message;
-        return {false, EVP_eType::B64_ERROR, msg, res};
+        return {false, EVP_eType::B64_ERROR, "B64 error: "+msg, res};
     } else
         return {true, EVP_eType::NO_ERROR, "", res};
 }
@@ -353,8 +357,6 @@ crypto::AES_256_GCM::decrypt() {
         return make_evp_error<AES_256_GCM_Decryption_out>(EVP_eType::NOT_READY_OBJECT);
     else if (status == EVP_statuses::FINALYZED)
         return make_evp_error<AES_256_GCM_Decryption_out>(EVP_eType::FINALIZED_OBJECT);
-    else if (input_len == 0)
-        return make_evp_error<AES_256_GCM_Decryption_out>(EVP_eType::NO_DATA_TO_WORK);
     else if (curent_operation != AES_256_GCM_operations::DECRIPTION)
         return make_evp_error<AES_256_GCM_Decryption_out>(EVP_eType::UNALLOWED_OPERATION);
     else if (need_more_data())
@@ -384,11 +386,12 @@ crypto::AES_256_GCM::decrypt() {
     auto res = AES_256_GCM_Decryption_out({
         output,
         data_b64.value,
+        crypto::hex_digest(output).value,
         output_len
     });
 
-    if (!data_b64)
-        return {false, EVP_eType::B64_ERROR, data_b64.message,res};
+    if (!data_b64 && input_len != 0)
+        return {false, EVP_eType::B64_ERROR, "B64 error: "+data_b64.message,res};
     else
         return {true,EVP_eType::NO_ERROR,"",res};
 }

@@ -53,7 +53,7 @@ namespace crypto
     API ReturnResult<std::string, HexDigest_eType>
     hex_digest(
         const bytes_buf& input
-    );
+    ) noexcept;
 
     /// @brief Turn any hex digest encoding string to a bytes buffer
     /// @param hex_str hex digest string

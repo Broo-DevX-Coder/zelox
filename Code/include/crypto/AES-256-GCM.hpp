@@ -46,6 +46,9 @@ namespace crypto
         std::string B64_tag; ///< The tag of encrypted data (needed for verification) by Base64 format
         std::string B64_iv; ///< The temp salt that added to algorithm during operation (needed to decrypt) by Base64 format
         std::string B64_data; ///< Encription result by Base64 format
+        std::string Hex_tag; ///< The tag of encrypted data (needed for verification) by HexDigest format
+        std::string Hex_iv; ///< The temp salt that added to algorithm during operation (needed to decrypt) by HexDigest format
+        std::string Hex_data; ///< Encription result by HexDigest format
         size_t output_len; ///< Encription result lenght
     };
 
@@ -54,6 +57,7 @@ namespace crypto
     struct API AES_256_GCM_Decryption_out {
         bytes_buf data; ///< Decryption result
         std::string B64_data; ///< Decryption result by Base64 format
+        std::string Hex_data; ///< Decryption result by HexDigest format
         size_t output_len; ///< Decryption result leght
     };
 
@@ -74,6 +78,10 @@ namespace crypto
             bytes_arr<12> iv_; // iv or nonce
             bytes_arr<16> tag_; // tag of cipher
 
+            bool has_key_ = false;
+            bool has_iv_ = false;
+            bool has_tag_ = false;
+
             bytes_buf output; // output of operaion
             size_t output_len = 0; // output len
             size_t input_len = 0; // The data inputt lenth
@@ -84,16 +92,17 @@ namespace crypto
 
             /// @brief Is the object need more data to start work
             bool need_more_data() noexcept {
-                if (!(key_ && iv_ && (tag_ || curent_operation == AES_256_GCM_operations::ENCRIPTION)) && (status != EVP_statuses::NOT_READY && status != EVP_statuses::FINALYZED && status != EVP_statuses::ERROR))
+                bool ready = has_key_ && has_iv_ && (has_tag_ || curent_operation == AES_256_GCM_operations::ENCRIPTION);
+                if (!ready && (status != EVP_statuses::NOT_READY && status != EVP_statuses::FINALYZED && status != EVP_statuses::ERROR))
                     status = EVP_statuses::NEED_MORE_DATA;
-                return !(key_ && iv_ && (tag_ || curent_operation == AES_256_GCM_operations::ENCRIPTION));
+                return !ready;
             }
-
+            
             /// @brief get the needed data
             EVP_eType needed_setting() const noexcept {
-                if (!key_) return EVP_eType::KEY_NOT_READY;
-                else if (!iv_) return EVP_eType::IV_NOT_READY;
-                else if (!tag_ && curent_operation == AES_256_GCM_operations::DECRIPTION) return EVP_eType::TAG_NOT_READY;
+                if (!has_key_) return EVP_eType::KEY_NOT_READY;
+                else if (!has_iv_) return EVP_eType::IV_NOT_READY;
+                else if (!has_tag_ && curent_operation == AES_256_GCM_operations::DECRIPTION) return EVP_eType::TAG_NOT_READY;
                 else return EVP_eType::NO_ERROR;
             }
 

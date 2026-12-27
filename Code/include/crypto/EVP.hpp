@@ -34,14 +34,14 @@
 /// @brief All crypto, encoding and hashing functions
 namespace crypto {
     // The costume deleter of evp_md pointer
-    struct EVPMD_costume_Deleter {
+    struct API EVPMD_costume_Deleter {
         void operator()(EVP_MD_CTX* p) const noexcept {
             EVP_MD_CTX_free(p);
         }
     };
 
     // The costume deleter of evp_md pointer
-    struct EVP_Cipher_costume_Deleter {
+    struct API EVP_Cipher_costume_Deleter {
         void operator()(EVP_CIPHER_CTX* p) const noexcept {
             EVP_CIPHER_CTX_free(p);
         }
