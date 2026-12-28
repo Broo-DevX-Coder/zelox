@@ -18,15 +18,12 @@ crypto::AES_256_GCM::AES_256_GCM(
     const bytes_arr<32>& key,
     crypto::AES_256_GCM_operations operation
 ) {
-    // Initialyze context pointer
-    ctx_ = Evp_Cipher_Ptr(EVP_CIPHER_CTX_new()); 
+    // Set operation
     curent_operation = operation;
 
-    if (!ctx_) {
-        status = EVP_statuses::ERROR;
-        error = EVP_eType::MEMORY_ERROR;
+    // Initialyze context pointer
+    if (!new_context())
         return;
-    }
 
     // Initialyze every thing else key context
     refresh(operation);
@@ -37,6 +34,39 @@ crypto::AES_256_GCM::AES_256_GCM(
     // Initialyze iv when operation is encryption
     if (operation == AES_256_GCM_operations::ENCRIPTION)
         initialyze_iv();
+}
+
+// ==================================================================
+// Create a new context
+// ==================================================================
+
+ReturnResult<bool, crypto::EVP_eType> 
+crypto::AES_256_GCM::new_context() {
+    // Create a new context
+    ctx_ = nullptr;
+    ctx_ = Evp_Cipher_Ptr(EVP_CIPHER_CTX_new()); 
+
+    if (!ctx_) {
+        status = EVP_statuses::ERROR;
+        error = EVP_eType::MEMORY_ERROR;
+        return make_evp_error<bool>(error);
+    }
+
+    // Clear stale data/flags so they cannot be used with the blank context
+    key_.fill(0x00);
+    iv_.fill(0x00);
+    tag_.fill(0x00);
+    input_len = 0;
+    output_len = 0;
+    output.clear();
+    has_key_ = false;
+    has_iv_ = false;
+    has_tag_ = false;
+
+    status = EVP_statuses::NOT_READY;
+    error = EVP_eType::NO_ERROR;
+
+    return make_evp_error<bool>(EVP_eType::NO_ERROR);
 }
 
 // ==================================================================
@@ -379,14 +409,24 @@ crypto::AES_256_GCM::decrypt() {
     output_len += out;
     output.resize(output_len);
 
+    int r = EVP_CIPHER_CTX_ctrl(
+        ctx_.get(),
+        EVP_CTRL_GCM_GET_TAG,
+        16,
+        tag_.data()
+    );
+
     status = EVP_statuses::FINALYZED;
 
     auto data_b64 = B64_encode(output);
 
     auto res = AES_256_GCM_Decryption_out({
         output,
+        tag_,
         data_b64.value,
+        B64_encode(tag_).value,
         crypto::hex_digest(output).value,
+        crypto::hex_digest(tag_).value,
         output_len
     });
 

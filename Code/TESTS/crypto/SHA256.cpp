@@ -134,41 +134,50 @@ TEST(Crypto, SHA256_expected_hashes) {
     crypto::SHA_256 hash_obj;
 
     for (const auto& [val,hash]: expacted_hashes) {
-        auto _result = hash_obj.initialyze();
+        auto _result = hash_obj.new_context();
+        EXPECT_TRUE(_result) << "Input:" << format_str(val) << " Message:" <<  _result.message << " Test:" << "Crypto.SHA256_expected_hashes" << " Step:new_context" <<'\n';
 
-        EXPECT_TRUE(_result) << "Input:" << format_str(val) << " Message:" <<  _result.message << " Test:" << "Crypto.SHA256_expected_hashes" << " Step:initialyze" <<'\n';
-        if (_result){
-            _result = hash_obj.update_data(val);
-            EXPECT_TRUE(_result) << "Input:" << format_str(val) << " Message:" <<  _result.message << "Test:" << "Crypto.SHA256_expected_hashes" << " Step:update_data" <<'\n';
+        if (_result) {
+            _result = hash_obj.refresh();
+            EXPECT_TRUE(_result) << "Input:" << format_str(val) << " Message:" <<  _result.message << " Test:" << "Crypto.SHA256_expected_hashes" << " Step:refresh" <<'\n';
 
-            _result = hash_obj.finalyze();
-            EXPECT_TRUE(_result) << "Input:" << format_str(val) << " Message:" <<  _result.message << "Test:" << "Crypto.SHA256_expected_hashes" << " Step:finalyze" <<'\n';
+            if (_result){
+                _result = hash_obj.update_data(val);
+                EXPECT_TRUE(_result) << "Input:" << format_str(val) << " Message:" <<  _result.message << "Test:" << "Crypto.SHA256_expected_hashes" << " Step:update_data" <<'\n';
 
-            auto res = hash_obj.get_bytes();
-            EXPECT_TRUE(res) << "Input:" << format_str(val) << " Message:" <<  res.message << "Test:" << "Crypto.SHA256_expected_hashes" << " Step:get_bytes" <<'\n';
+                _result = hash_obj.finalyze();
+                EXPECT_TRUE(_result) << "Input:" << format_str(val) << " Message:" <<  _result.message << "Test:" << "Crypto.SHA256_expected_hashes" << " Step:finalyze" <<'\n';
 
-            EXPECT_EQ(res.value, hash) << "Input:" << format_str(val) << "Expected:" << hash << " Message:" <<  res.message << " Test:" << "Crypto.SHA256_expected_hashes" << " Step:get_bytes" <<'\n';
+                auto res = hash_obj.get_bytes();
+                EXPECT_TRUE(res) << "Input:" << format_str(val) << " Message:" <<  res.message << "Test:" << "Crypto.SHA256_expected_hashes" << " Step:get_bytes" <<'\n';
 
-            auto b64_c_res = crypto::B64_encode(hash);
-            EXPECT_TRUE(b64_c_res) << "Input:" << hash << " Message:" <<  b64_c_res.message << "Test:" << "Crypto.SHA256_expected_hashes" << " Step:real_convert_to_base64" <<'\n';
+                EXPECT_EQ(res.value, hash) << "Input:" << format_str(val) << "Expected:" << hash << " Message:" <<  res.message << " Test:" << "Crypto.SHA256_expected_hashes" << " Step:get_bytes" <<'\n';
 
-            auto b64_r = hash_obj.get_base64();
-            EXPECT_TRUE(b64_r) << "Input:" << hash << " Message:" <<  b64_r.message << "Test:" << "Crypto.SHA256_expected_hashes" << " Step:get_base64_result" <<'\n';
+                auto b64_c_res = crypto::B64_encode(hash);
+                EXPECT_TRUE(b64_c_res) << "Input:" << hash << " Message:" <<  b64_c_res.message << "Test:" << "Crypto.SHA256_expected_hashes" << " Step:real_convert_to_base64" <<'\n';
 
-            EXPECT_EQ(b64_c_res.value, b64_r.value) << "Input:" << format_str(b64_r.value) << "Expected:" << format_str(b64_c_res.value) << " Test:" << "Crypto.SHA256_expected_hashes" << " Step:compare_base64_output" <<'\n';
+                auto b64_r = hash_obj.get_base64();
+                EXPECT_TRUE(b64_r) << "Input:" << hash << " Message:" <<  b64_r.message << "Test:" << "Crypto.SHA256_expected_hashes" << " Step:get_base64_result" <<'\n';
 
-            auto hex_r = hash_obj.get_hex();
-            EXPECT_TRUE(hex_r) << "Input:" << hash << " Message:" <<  b64_r.message << "Test:" << "Crypto.SHA256_expected_hashes" << " Step:get_hex_result" <<'\n';
-            
-            EXPECT_EQ(hex_r.value, crypto::hex_digest(hash).value) << "Input:" << format_str(hex_r.value) << "Expected:" << format_str(crypto::hex_digest(hash).value) << " Test:" << "Crypto.SHA256_expected_hashes" << " Step:compare_HexDigest_output" <<'\n';
-    }}
+                EXPECT_EQ(b64_c_res.value, b64_r.value) << "Input:" << format_str(b64_r.value) << "Expected:" << format_str(b64_c_res.value) << " Test:" << "Crypto.SHA256_expected_hashes" << " Step:compare_base64_output" <<'\n';
+
+                auto hex_r = hash_obj.get_hex();
+                EXPECT_TRUE(hex_r) << "Input:" << hash << " Message:" <<  hex_r.message << "Test:" << "Crypto.SHA256_expected_hashes" << " Step:get_hex_result" <<'\n';
+                
+                EXPECT_EQ(hex_r.value, crypto::hex_digest(hash).value) << "Input:" << format_str(hex_r.value) << "Expected:" << format_str(crypto::hex_digest(hash).value) << " Test:" << "Crypto.SHA256_expected_hashes" << " Step:compare_HexDigest_output" <<'\n';
+            }
+        }
+    }
 }
 
 TEST(Crypto, SHA256_empty) {
     crypto::SHA_256 hash_obj;
 
-    auto _result = hash_obj.initialyze();
-    EXPECT_TRUE(_result) << "Message:" <<  _result.message << " Test:" << "Crypto.SHA256_empty" << " Step:initialyze" <<'\n';
+    auto _result = hash_obj.new_context();
+    EXPECT_TRUE(_result) << "Message:" <<  _result.message << " Test:" << "Crypto.SHA256_empty" << " Step:new_context" <<'\n';
+
+    _result = hash_obj.refresh();
+    EXPECT_TRUE(_result) << "Message:" <<  _result.message << " Test:" << "Crypto.SHA256_empty" << " Step:refresh" <<'\n';
 
     _result = hash_obj.finalyze();
     EXPECT_TRUE(_result) << "Input:" << "<null>" << " Message:" <<  _result.message << "Test:" << "Crypto.SHA256_empty" << " Step:finalyze" <<'\n';
@@ -180,7 +189,7 @@ TEST(Crypto, SHA256_empty) {
 }
 
 // ===================================================
-// Ecpected errors
+// Ecpected errors and behaviors
 // ===================================================
 
 TEST(Crypto, SHA256_empty_update) {
@@ -248,8 +257,11 @@ TEST(Crypto, SHA256_reinitialyze) {
     EXPECT_TRUE(hash_obj.update_data(std::string("abc")));
     EXPECT_TRUE(hash_obj.finalyze());
 
-    auto _result = hash_obj.initialyze();
-    EXPECT_TRUE(_result) << " Message:" << _result.message << " Test:" << "Crypto.SHA256_reinitialyze" << " Step:initialyze" << '\n';
+    auto _result = hash_obj.new_context();
+    EXPECT_TRUE(_result) << " Message:" << _result.message << " Test:" << "Crypto.SHA256_reinitialyze" << " Step:new_context" << '\n';
+
+    _result = hash_obj.refresh();
+    EXPECT_TRUE(_result) << " Message:" << _result.message << " Test:" << "Crypto.SHA256_reinitialyze" << " Step:refresh" << '\n';
 
     auto res = hash_obj.get_bytes();
     EXPECT_FALSE(res) << " Message:" << res.message << " Test:" << "Crypto.SHA256_reinitialyze" << " Step:get_bytes_after_reset" << '\n';
@@ -276,4 +288,109 @@ TEST(Crypto, SHA256_hex_and_base64) {
     auto res_b64 = hash_obj.get_base64();
     EXPECT_TRUE(res_b64) << " Message:" << res_b64.message << " Test:" << "Crypto.SHA256_hex_and_base64" << " Step:get_base64" << '\n';
     EXPECT_EQ(res_b64.value, "ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=") << " Test:" << "Crypto.SHA256_hex_and_base64" << " Step:get_base64" << '\n';
+}
+
+// Every data/output call right after new_context() (before refresh()) returns NOT_READY_OBJECT
+TEST(Crypto, SHA256_not_ready_after_new_context) {
+    crypto::SHA_256 hash_obj;
+
+    auto _result = hash_obj.new_context();
+    EXPECT_TRUE(_result) << " Message:" << _result.message << " Test:Crypto.SHA256_not_ready_after_new_context Step:new_context\n";
+
+    _result = hash_obj.update_data(std::string("abc"));
+    EXPECT_FALSE(_result) << " Message:" << _result.message << " Test:Crypto.SHA256_not_ready_after_new_context Step:update_data\n";
+    EXPECT_EQ(_result.error_type, crypto::EVP_eType::NOT_READY_OBJECT) << " Test:Crypto.SHA256_not_ready_after_new_context Step:update_data\n";
+
+    _result = hash_obj.finalyze();
+    EXPECT_FALSE(_result) << " Message:" << _result.message << " Test:Crypto.SHA256_not_ready_after_new_context Step:finalyze\n";
+    EXPECT_EQ(_result.error_type, crypto::EVP_eType::NOT_READY_OBJECT) << " Test:Crypto.SHA256_not_ready_after_new_context Step:finalyze\n";
+
+    auto res_bytes = hash_obj.get_bytes();
+    EXPECT_FALSE(res_bytes) << " Message:" << res_bytes.message << " Test:Crypto.SHA256_not_ready_after_new_context Step:get_bytes\n";
+    EXPECT_EQ(res_bytes.error_type, crypto::EVP_eType::NOT_READY_OBJECT) << " Test:Crypto.SHA256_not_ready_after_new_context Step:get_bytes\n";
+
+    auto res_hex = hash_obj.get_hex();
+    EXPECT_FALSE(res_hex) << " Message:" << res_hex.message << " Test:Crypto.SHA256_not_ready_after_new_context Step:get_hex\n";
+    EXPECT_EQ(res_hex.error_type, crypto::EVP_eType::NOT_READY_OBJECT) << " Test:Crypto.SHA256_not_ready_after_new_context Step:get_hex\n";
+
+    auto res_b64 = hash_obj.get_base64();
+    EXPECT_FALSE(res_b64) << " Message:" << res_b64.message << " Test:Crypto.SHA256_not_ready_after_new_context Step:get_base64\n";
+    EXPECT_EQ(res_b64.error_type, crypto::EVP_eType::NOT_READY_OBJECT) << " Test:Crypto.SHA256_not_ready_after_new_context Step:get_base64\n";
+
+    // Confirm recovery after refresh()
+    _result = hash_obj.refresh();
+    EXPECT_TRUE(_result) << " Message:" << _result.message << " Test:Crypto.SHA256_not_ready_after_new_context Step:refresh\n";
+    EXPECT_TRUE(hash_obj.update_data(std::string("abc")));
+    EXPECT_TRUE(hash_obj.finalyze());
+    res_bytes = hash_obj.get_bytes();
+    EXPECT_TRUE(res_bytes) << " Message:" << res_bytes.message << " Test:Crypto.SHA256_not_ready_after_new_context Step:recover_get_bytes\n";
+    EXPECT_EQ(res_bytes.value, expacted_hashes.at("abc")) << " Test:Crypto.SHA256_not_ready_after_new_context Step:recover_match\n";
+}
+
+// Reuses the existing EVP_MD_CTX via refresh() alone (no new_context())
+TEST(Crypto, SHA256_refresh_reuse) {
+    crypto::SHA_256 hash_obj;
+
+    EXPECT_TRUE(hash_obj.update_data(std::string("abc")));
+    EXPECT_TRUE(hash_obj.finalyze());
+    auto res = hash_obj.get_bytes();
+    EXPECT_TRUE(res) << " Message:" << res.message << " Test:Crypto.SHA256_refresh_reuse Step:first_get_bytes\n";
+    EXPECT_EQ(res.value, expacted_hashes.at("abc")) << " Test:Crypto.SHA256_refresh_reuse Step:first_match\n";
+
+    auto _result = hash_obj.refresh();
+    EXPECT_TRUE(_result) << " Message:" << _result.message << " Test:Crypto.SHA256_refresh_reuse Step:refresh\n";
+
+    res = hash_obj.get_bytes();
+    EXPECT_FALSE(res) << " Message:" << res.message << " Test:Crypto.SHA256_refresh_reuse Step:get_after_refresh\n";
+    EXPECT_EQ(res.error_type, crypto::EVP_eType::UNREADY_DATA) << " Test:Crypto.SHA256_refresh_reuse Step:get_after_refresh\n";
+
+    EXPECT_TRUE(hash_obj.update_data(std::string("hello world")));
+    EXPECT_TRUE(hash_obj.finalyze());
+    res = hash_obj.get_bytes();
+    EXPECT_TRUE(res) << " Message:" << res.message << " Test:Crypto.SHA256_refresh_reuse Step:second_get_bytes\n";
+    EXPECT_EQ(res.value, expacted_hashes.at("hello world")) << " Test:Crypto.SHA256_refresh_reuse Step:second_match\n";
+}
+
+// Hashes all-zero buffers and binary data containing an embedded 0x00 byte
+TEST(Crypto, SHA256_binary_and_zero_input) {
+    crypto::SHA_256 hash_obj;
+
+    // 1. Single 0x00 byte
+    bytes_buf one_zero{ 0x00 };
+    EXPECT_TRUE(hash_obj.update_data(one_zero)) << " Test:Crypto.SHA256_binary_and_zero_input Step:one_zero_update\n";
+    EXPECT_TRUE(hash_obj.finalyze()) << " Test:Crypto.SHA256_binary_and_zero_input Step:one_zero_finalyze\n";
+    auto hex_res = hash_obj.get_hex();
+    EXPECT_TRUE(hex_res) << " Message:" << hex_res.message << " Test:Crypto.SHA256_binary_and_zero_input Step:one_zero_hex\n";
+    EXPECT_EQ(hex_res.value, "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d") << " Test:Crypto.SHA256_binary_and_zero_input Step:one_zero_match\n";
+
+    // 2. 32 all-zero bytes
+    bytes_buf zeros_32{
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    EXPECT_TRUE(hash_obj.refresh());
+    EXPECT_TRUE(hash_obj.update_data(zeros_32)) << " Test:Crypto.SHA256_binary_and_zero_input Step:zeros_32_update\n";
+    EXPECT_TRUE(hash_obj.finalyze()) << " Test:Crypto.SHA256_binary_and_zero_input Step:zeros_32_finalyze\n";
+    hex_res = hash_obj.get_hex();
+    EXPECT_TRUE(hex_res) << " Message:" << hex_res.message << " Test:Crypto.SHA256_binary_and_zero_input Step:zeros_32_hex\n";
+    EXPECT_EQ(hex_res.value, "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925") << " Test:Crypto.SHA256_binary_and_zero_input Step:zeros_32_match\n";
+
+    // 3. Embedded 0x00 byte ("a\0b"): single-shot must match chunked
+    bytes_buf with_null{ 0x61, 0x00, 0x62 };
+    EXPECT_TRUE(hash_obj.refresh());
+    EXPECT_TRUE(hash_obj.update_data(with_null));
+    EXPECT_TRUE(hash_obj.finalyze());
+    auto single_res = hash_obj.get_bytes();
+    EXPECT_TRUE(single_res) << " Message:" << single_res.message << " Test:Crypto.SHA256_binary_and_zero_input Step:embedded_single\n";
+
+    EXPECT_TRUE(hash_obj.refresh());
+    EXPECT_TRUE(hash_obj.update_data(std::string("a")));
+    EXPECT_TRUE(hash_obj.update_data(one_zero));
+    EXPECT_TRUE(hash_obj.update_data(std::string("b")));
+    EXPECT_TRUE(hash_obj.finalyze());
+    auto chunked_res = hash_obj.get_bytes();
+    EXPECT_TRUE(chunked_res) << " Message:" << chunked_res.message << " Test:Crypto.SHA256_binary_and_zero_input Step:embedded_chunked\n";
+    EXPECT_EQ(single_res.value, chunked_res.value) << " Test:Crypto.SHA256_binary_and_zero_input Step:embedded_match\n";
 }

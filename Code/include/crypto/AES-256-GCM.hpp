@@ -56,8 +56,11 @@ namespace crypto
     /// @brief All AES-256-GCM decription results 
     struct API AES_256_GCM_Decryption_out {
         bytes_buf data; ///< Decryption result
+        bytes_arr<16> tag; ///< The tag of encrypted data (needed for verification)
         std::string B64_data; ///< Decryption result by Base64 format
+        std::string B64_tag; ///< The tag of encrypted data (needed for verification) by Base64 format
         std::string Hex_data; ///< Decryption result by HexDigest format
+        std::string Hex_tag; ///< The tag of encrypted data (needed for verification) by HexDigest format
         size_t output_len; ///< Decryption result leght
     };
 
@@ -120,6 +123,10 @@ namespace crypto
             /// @param operation The needed operation
             /// @return refresh result (success/error)
             ReturnResult<bool, EVP_eType> refresh(AES_256_GCM_operations operation);
+
+            /// @brief Create a new OpenSSL context
+            /// @return The result of the creation
+            ReturnResult<bool, EVP_eType> new_context();
 
             /// @brief Get the status of the object
             EVP_statuses get_status() const noexcept {return status;}

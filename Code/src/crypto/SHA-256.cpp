@@ -7,20 +7,24 @@
 #include "crypto/Base64.hpp"
 
 // ==================================================================
-// SHA-256 functions
+// Constructure
 // ==================================================================
 
-// Constructure
 crypto::SHA_256::SHA_256() {
-    initialyze();
+    // Create a new context
+    if (!new_context())
+        return;
+    
+    // Initialyze the context
+    refresh();
 }
 
+// ==================================================================
 // Initialyze context
-ReturnResult<bool ,crypto::EVP_eType>
-crypto::SHA_256::initialyze() {
-    hash.resize(32);
-    hash.fill(0x00);
+// ==================================================================
 
+ReturnResult<bool ,crypto::EVP_eType>
+crypto::SHA_256::new_context() {
     ctx_ =  EvpMD_Ptr(EVP_MD_CTX_new());
     if (!ctx_) {
         status = EVP_statuses::ERROR;
@@ -28,26 +32,53 @@ crypto::SHA_256::initialyze() {
         return make_evp_error<bool>(error);
     }
 
+    hash.resize(32);
+    hash.fill(0x00);
+    hash_len = 0;
+    hash.assign(32,0);
+
+    status = EVP_statuses::NOT_READY;
+    error = EVP_eType::NO_ERROR;
+    return make_evp_error<bool>(error);
+}
+
+// ==================================================================
+// Refresh the curent context
+// ==================================================================
+
+ReturnResult<bool ,crypto::EVP_eType>
+crypto::SHA_256::refresh() {
+    if (error != EVP_eType::NO_ERROR)
+        return make_evp_error<bool>(error);
+
+    hash.resize(32);
+    hash.fill(0x00);
+    hash_len = 0;
+    hash.assign(32,0);
+
+    // refresh the curent context data
     int re = EVP_DigestInit_ex(
         ctx_.get(),
         EVP_sha256(),
         nullptr
     );
 
+    // Return result of refresh
     if (re != 1) {
         status = EVP_statuses::ERROR;
         error = EVP_eType::MEMORY_ERROR;
         return make_evp_error<bool>(error);
     } else {
-        hash_len = 0;
-        hash.assign(32,0);
         status = EVP_statuses::READY_TO_DATA;
         error = EVP_eType::NO_ERROR;
         return make_evp_error<bool>(error);
     }
 }
 
+// ==================================================================
 // Update data via bytesbuffer
+// ==================================================================
+
 ReturnResult<bool, crypto::EVP_eType> 
 crypto::SHA_256::update_data(
     const bytes_buf& data
@@ -71,7 +102,10 @@ crypto::SHA_256::update_data(
     return make_evp_error<bool>(i==1?EVP_eType::NO_ERROR: EVP_eType::UNKNOWN);
 }
 
+// ==================================================================
 // Finalyze 
+// ==================================================================
+
 ReturnResult<bool, crypto::EVP_eType>  
 crypto::SHA_256::finalyze() {
 
@@ -92,7 +126,10 @@ crypto::SHA_256::finalyze() {
     return make_evp_error<bool>(i==1?EVP_eType::NO_ERROR: EVP_eType::UNKNOWN);
 }
 
+// ==================================================================
 // Get bytes buffer
+// ==================================================================
+
 [[nodiscard]]
 ReturnResult<bytes_buf, crypto::EVP_eType>
 crypto::SHA_256::get_bytes() {
@@ -107,7 +144,10 @@ crypto::SHA_256::get_bytes() {
     return {true,EVP_eType::NO_ERROR,"",hash};
 }
 
+// ==================================================================
 // Get hix degest
+// ==================================================================
+
 [[nodiscard]]
 ReturnResult<std::string, crypto::EVP_eType>
 crypto::SHA_256::get_hex() {
@@ -131,7 +171,10 @@ crypto::SHA_256::get_hex() {
     return {true,EVP_eType::NO_ERROR,"",ss.str()};
 }
 
+// ==================================================================
 // Get basic base64 format hash
+// ==================================================================
+
 [[nodiscard]]
 ReturnResult<std::string, crypto::EVP_eType> 
 crypto::SHA_256::get_base64() {

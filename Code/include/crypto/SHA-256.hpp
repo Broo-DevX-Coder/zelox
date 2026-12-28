@@ -59,9 +59,13 @@ namespace crypto
             EVP_eType get_error() const noexcept {return error;}
             explicit operator bool() const noexcept {return error == EVP_eType::NO_ERROR;}
 
-            /// @brief Initialyze OpenSSL context and hash array to calculate new hash
-            /// @return operation result (failed or success)
-            ReturnResult<bool, EVP_eType> initialyze();
+            /// @brief Refresh the curent context to get new data
+            /// @return  Refresh result
+            ReturnResult<bool, EVP_eType> refresh();
+
+            /// @brief Create a new context and delete the old
+            /// @return Creation result 
+            ReturnResult<bool, EVP_eType> new_context();
 
             /// @brief Update data by bytes buffer
             /// @param data data as a buffer of bytes 
