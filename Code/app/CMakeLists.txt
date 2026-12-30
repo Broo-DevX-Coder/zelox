@@ -24,7 +24,8 @@ target_link_libraries(
     # Installed libraries
     OpenSSL::SSL OpenSSL::Crypto 
     ZLIB::ZLIB pthread
+    PkgConfig::ARGON2
 
     # Local libraries
-    crypto
+    zelib
 )

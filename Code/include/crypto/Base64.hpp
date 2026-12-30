@@ -16,7 +16,7 @@
 namespace crypto {
 
     /// @brief Base64 errors
-    enum class ZELOX_API B64_eType {
+    enum class B64_eType {
         NO_ERROR, ///< Every thing is normal
         MEMORY_ERROR, ///< There is a error when reserving memory or write/read in/from memory
         INVALID_B64_FORMAT, ///< Invalide base64 format (string is ot base64 or in correpted)

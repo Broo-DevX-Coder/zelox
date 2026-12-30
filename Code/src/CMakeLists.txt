@@ -35,7 +35,24 @@ endfunction()
 # Creaet shared libraries
 # =======================================================================
 
-create_module(crypto ${CMAKE_CURRENT_SOURCE_DIR}/crypto)
+create_module(zelib ${CMAKE_CURRENT_SOURCE_DIR}/lib)
+
+# =======================================================================
+# Linking libraries
+# =======================================================================
+
+target_link_libraries(
+    zelib
+    PRIVATE
+
+    # Installed libraries
+    OpenSSL::SSL OpenSSL::Crypto 
+    ZLIB::ZLIB pthread
+    PkgConfig::ARGON2
+
+    # Local libraries
+    crypto
+)
 
 # =======================================================================
 # Shared libraries settings

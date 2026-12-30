@@ -30,9 +30,11 @@ target_link_libraries(
     OpenSSL::SSL OpenSSL::Crypto 
     ZLIB::ZLIB pthread
     GTest::gtest_main
+    PkgConfig::ARGON2
+    
 
     # Local libraries
-    crypto
+    zelib
 )
 
 include(GoogleTest)

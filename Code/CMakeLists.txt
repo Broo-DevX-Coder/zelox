@@ -43,6 +43,8 @@ endif()
 find_package(ixwebsocket REQUIRED)
 find_package(OpenSSL REQUIRED)
 find_package(ZLIB REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(ARGON2 REQUIRED IMPORTED_TARGET libargon2)
 
 # target_link_libraries(your_target_name PRIVATE ixwebsocket::ixwebsocket OpenSSL::SSL OpenSSL::Crypto ZLIB::ZLIB pthread)
 

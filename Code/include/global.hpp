@@ -214,7 +214,7 @@ bool operator== (const bytes_buf& op1, const bytes_arr<N>& op2) {
     
 /**
  * @brief Struct of any return in project, it contains value of any type, success bolean, and message from redirecture, and the error type as a unknown type to every returner set its specifications
- * @tparam ValueT the type oof the value returned
+ * @tparam ValueT the type of the value returned
  * @tparam ErrorT the specificated error type for every returner
  */
 template<typename ValueT, typename ErrorT> 
