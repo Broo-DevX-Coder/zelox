@@ -1,21 +1,5 @@
 #pragma once
-
-// ==================================================================
-// Marcos
-// ==================================================================
-#ifdef BUILDING_COMPILER_DLL
-    #if defined(_WIN32)
-        #define API __declspec(dllexport)
-    #else
-        #define API __attribute__((visibility("default")))
-    #endif
-#else
-    #if defined(_WIN32)
-        #define API __declspec(dllimport)
-    #else
-        #define API 
-    #endif
-#endif
+#include <global_api.hpp>
 
 // ==================================================================
 // Include nessary headers
@@ -39,7 +23,7 @@ namespace crypto
     
     /// @struct AES_256_GCM_Encryption
     /// @brief All AES-256-GCM encription results
-    struct API AES_256_GCM_Encryption_out {
+    struct ZELOX_API AES_256_GCM_Encryption_out {
         bytes_arr<16> tag; ///< The tag of encrypted data (needed for verification)
         bytes_arr<12> iv; ///< The temp salt that added to algorithm during operation (needed to decrypt)
         bytes_buf data; ///< Encription result
@@ -54,7 +38,7 @@ namespace crypto
 
     /// @struct AES_256_GCM_Decryption
     /// @brief All AES-256-GCM decription results 
-    struct API AES_256_GCM_Decryption_out {
+    struct ZELOX_API AES_256_GCM_Decryption_out {
         bytes_buf data; ///< Decryption result
         bytes_arr<16> tag; ///< The tag of encrypted data (needed for verification)
         std::string B64_data; ///< Decryption result by Base64 format
@@ -73,7 +57,7 @@ namespace crypto
         6- If you want decrypt, just use all of these steps but don't use `encrypt_finalyze`, use `decrypt_finalyze(data_encripted,tag)` to get real data or null data if there is an error
         7- Use `get_register` to get all of the register of encription
     */
-    class API AES_256_GCM {
+    class ZELOX_API AES_256_GCM {
         private:
             Evp_Cipher_Ptr ctx_; // Cipher context
 

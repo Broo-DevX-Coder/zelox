@@ -1,21 +1,5 @@
 #pragma once
-
-// ==================================================================
-// Marcos
-// ==================================================================
-#ifdef BUILDING_COMPILER_DLL
-    #if defined(_WIN32)
-        #define API __declspec(dllexport)
-    #else
-        #define API __attribute__((visibility("default")))
-    #endif
-#else
-    #if defined(_WIN32)
-        #define API __declspec(dllimport)
-    #else
-        #define API 
-    #endif
-#endif
+#include <global_api.hpp>
 
 // ==================================================================
 // Include nessary headers
@@ -38,7 +22,7 @@ namespace crypto
         4- you can get a data after finalyze by: sha.hex() | sha.base64() | sha.bytes() | sha.c_base64() 
         the last one for costume base64
     */
-    class API SHA_256 {
+    class ZELOX_API SHA_256 {
         private:
             EvpMD_Ptr ctx_; // The EVP context of OpenSSL
             bytes_buf hash; // The final hash

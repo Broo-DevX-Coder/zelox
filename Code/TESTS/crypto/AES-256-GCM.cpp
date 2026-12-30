@@ -541,7 +541,7 @@ std::vector<GCM_DEC_> gcm_dec_tests = {
 
 // Known-answer encryption against all vectors in gcm_enc_tests (ciphertext + tag)
 TEST(Crypto, AES256_GCM_expected_encryption) {
-    crypto::AES_256_GCM enc_obj(gcm_enc_tests.at(0).key, crypto::AES_256_GCM_operations::ENCRIPTION);
+    crypto::AES_256_GCM enc_obj(bytes_arr<32>(gcm_enc_tests.at(0).key), crypto::AES_256_GCM_operations::ENCRIPTION);
 
     for (size_t i = 0; i < gcm_enc_tests.size(); i++) {
         auto en = gcm_enc_tests[i];
@@ -549,10 +549,10 @@ TEST(Crypto, AES256_GCM_expected_encryption) {
 
         EXPECT_TRUE(res) << "Index:" << i << " Message:" << res.message << " Test:Crypto.AES256_GCM_expected_encryption Step:refresh";
         if (res) {
-            res = enc_obj.initialyze_key(en.key);
+            res = enc_obj.initialyze_key(bytes_arr<32>(en.key));
             EXPECT_TRUE(res) << "Index:" << i << " Message:" << res.message << " Test:Crypto.AES256_GCM_expected_encryption Step:initialyze_key";
 
-            res = enc_obj.initialyze_iv(en.iv, true);
+            res = enc_obj.initialyze_iv(bytes_arr<12>(en.iv), true);
             EXPECT_TRUE(res) << "Index:" << i << " Message:" << res.message << " Test:Crypto.AES256_GCM_expected_encryption Step:initialyze_iv";
 
             if (!en.data.empty()) {
@@ -570,7 +570,7 @@ TEST(Crypto, AES256_GCM_expected_encryption) {
 
 // Known-answer decryption against all vectors in gcm_dec_tests (including 0-byte payloads)
 TEST(Crypto, AES256_GCM_expected_decryption) {
-    crypto::AES_256_GCM dec_obj(gcm_dec_tests.at(0).key, crypto::AES_256_GCM_operations::DECRIPTION);
+    crypto::AES_256_GCM dec_obj(bytes_arr<32>(gcm_dec_tests.at(0).key), crypto::AES_256_GCM_operations::DECRIPTION);
 
     for (size_t i = 0; i < gcm_dec_tests.size(); i++) {
         auto de = gcm_dec_tests[i];
@@ -578,13 +578,13 @@ TEST(Crypto, AES256_GCM_expected_decryption) {
 
         EXPECT_TRUE(res) << "Index:" << i << " Message:" << res.message << " Test:Crypto.AES256_GCM_expected_decryption Step:refresh";
         if (res) {
-            res = dec_obj.initialyze_key(de.key);
+            res = dec_obj.initialyze_key(bytes_arr<32>(de.key));
             EXPECT_TRUE(res) << "Index:" << i << " Message:" << res.message << " Test:Crypto.AES256_GCM_expected_decryption Step:initialyze_key";
 
-            res = dec_obj.initialyze_iv(de.iv);
+            res = dec_obj.initialyze_iv(bytes_arr<12>(de.iv));
             EXPECT_TRUE(res) << "Index:" << i << " Message:" << res.message << " Test:Crypto.AES256_GCM_expected_decryption Step:initialyze_iv";
 
-            res = dec_obj.initialyze_tag(de.tag);
+            res = dec_obj.initialyze_tag(bytes_arr<16>(de.tag));
             EXPECT_TRUE(res) << "Index:" << i << " Message:" << res.message << " Test:Crypto.AES256_GCM_expected_decryption Step:initialyze_tag";
 
             if (!de.data.empty()) {
@@ -670,11 +670,11 @@ TEST(Crypto, AES256_GCM_round_trip) {
     EXPECT_EQ(enc_res.value.output_len, plain.size()) << "Test:Crypto.AES256_GCM_round_trip Step:enc_len";
     EXPECT_EQ(enc_res.value.data.size(), plain.size()) << "Test:Crypto.AES256_GCM_round_trip Step:enc_size";
 
-    auto exp_b64_tag = crypto::B64_encode(enc_res.value.tag);
+    auto exp_b64_tag = crypto::B64_encode(bytes_buf(enc_res.value.tag));
     EXPECT_TRUE(exp_b64_tag) << "Message:" << exp_b64_tag.message << " Test:Crypto.AES256_GCM_round_trip Step:exp_b64_tag";
     EXPECT_EQ(enc_res.value.B64_tag, exp_b64_tag.value) << "Test:Crypto.AES256_GCM_round_trip Step:enc_b64_tag";
 
-    auto exp_b64_iv = crypto::B64_encode(enc_res.value.iv);
+    auto exp_b64_iv = crypto::B64_encode(bytes_buf(enc_res.value.iv));
     EXPECT_TRUE(exp_b64_iv) << "Message:" << exp_b64_iv.message << " Test:Crypto.AES256_GCM_round_trip Step:exp_b64_iv";
     EXPECT_EQ(enc_res.value.B64_iv, exp_b64_iv.value) << "Test:Crypto.AES256_GCM_round_trip Step:enc_b64_iv";
 
@@ -682,11 +682,11 @@ TEST(Crypto, AES256_GCM_round_trip) {
     EXPECT_TRUE(exp_b64_data) << "Message:" << exp_b64_data.message << " Test:Crypto.AES256_GCM_round_trip Step:exp_b64_data";
     EXPECT_EQ(enc_res.value.B64_data, exp_b64_data.value) << "Test:Crypto.AES256_GCM_round_trip Step:enc_b64_data";
 
-    auto exp_hex_tag = crypto::hex_digest(enc_res.value.tag);
+    auto exp_hex_tag = crypto::hex_digest(bytes_buf(enc_res.value.tag));
     EXPECT_TRUE(exp_hex_tag) << "Message:" << exp_hex_tag.message << " Test:Crypto.AES256_GCM_round_trip Step:exp_hex_tag";
     EXPECT_EQ(enc_res.value.Hex_tag, exp_hex_tag.value) << "Test:Crypto.AES256_GCM_round_trip Step:enc_hex_tag";
 
-    auto exp_hex_iv = crypto::hex_digest(enc_res.value.iv);
+    auto exp_hex_iv = crypto::hex_digest(bytes_buf(enc_res.value.iv));
     EXPECT_TRUE(exp_hex_iv) << "Message:" << exp_hex_iv.message << " Test:Crypto.AES256_GCM_round_trip Step:exp_hex_iv";
     EXPECT_EQ(enc_res.value.Hex_iv, exp_hex_iv.value) << "Test:Crypto.AES256_GCM_round_trip Step:enc_hex_iv";
 

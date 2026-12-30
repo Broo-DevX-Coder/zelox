@@ -347,8 +347,8 @@ crypto::AES_256_GCM::encrypt() {
 
     status = EVP_statuses::FINALYZED;
 
-    auto tag_b64 = B64_encode(tag_);
-    auto iv_b64 = B64_encode(iv_);
+    auto tag_b64 = B64_encode(bytes_buf(tag_));
+    auto iv_b64 = B64_encode(bytes_buf(iv_));
     auto data_b64 = B64_encode(output);
 
     auto res = AES_256_GCM_Encryption_out({
@@ -358,8 +358,8 @@ crypto::AES_256_GCM::encrypt() {
         tag_b64.value,
         iv_b64.value,
         data_b64.value,
-        crypto::hex_digest(tag_).value,
-        crypto::hex_digest(iv_).value,
+        crypto::hex_digest(bytes_buf(tag_)).value,
+        crypto::hex_digest(bytes_buf(iv_)).value,
         crypto::hex_digest(output).value,
         output_len
     });
@@ -424,9 +424,9 @@ crypto::AES_256_GCM::decrypt() {
         output,
         tag_,
         data_b64.value,
-        B64_encode(tag_).value,
+        B64_encode(bytes_buf(tag_)).value,
         crypto::hex_digest(output).value,
-        crypto::hex_digest(tag_).value,
+        crypto::hex_digest(bytes_buf(tag_)).value,
         output_len
     });
 

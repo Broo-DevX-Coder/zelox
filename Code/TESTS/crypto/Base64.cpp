@@ -148,7 +148,7 @@ TEST(Crypto, Base64_Encode_expected_values) {
     // Test RFC 4648 string values
     for (const auto& [val, b64_val] : base64_test_vectors) {
         // Encode value
-        auto b64_enc_r = crypto::B64_encode(val);
+        auto b64_enc_r = crypto::B64_encode(bytes_buf(val));
 
         EXPECT_TRUE(b64_enc_r)
             << "Input: " << format_str(val)
@@ -239,7 +239,7 @@ TEST(Crypto, Base64_Encode_errors) {
 TEST(Crypto, Base64_Decode_errors) {
     // Test empty input
     bytes_buf empty_value = {};
-    auto empty_ = crypto::B64_decode(empty_value);
+    auto empty_ = crypto::B64_decode(std::string(empty_value));
 
     EXPECT_FALSE(empty_)
         << "Input: " << empty_value

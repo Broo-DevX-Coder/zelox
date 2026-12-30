@@ -167,11 +167,8 @@ TEST(Crypto, HexDecode_Expected_values) {
         auto h2b_result = crypto::hex2bytes(str);
 
         // Outoouts verification
-        ASSERT_TRUE(h2b_result);
-        EXPECT_EQ(
-            h2b_result.value,
-            b_buf
-        );
+        ASSERT_TRUE(h2b_result) << " Test: Crypto.HexDecode_Expected_values";
+        EXPECT_EQ(h2b_result.value,b_buf) << " Test: Crypto.HexDecode_Expected_values";
     }
 
 }
@@ -184,11 +181,8 @@ TEST(Crypto, HexEncode_Expected_values) {
         auto b2h_result = crypto::hex_digest(b_buf);
 
         // Outoouts verification
-        ASSERT_TRUE(b2h_result);
-        EXPECT_EQ(
-            b2h_result.value,
-            str
-        );
+        EXPECT_TRUE(b2h_result) << " Test: Crypto.HexEncode_Expected_values";
+        EXPECT_EQ(b2h_result.value,str) << " Test: Crypto.HexEncode_Expected_values";
     }
 
 }
@@ -202,8 +196,8 @@ TEST(Crypto, HexDecode_expect_invalide_format) {
 
     for (const auto& value: HexDecode_Invalid) {
         auto h2b_result = crypto::hex2bytes(value);
-        ASSERT_FALSE(h2b_result);
-        EXPECT_EQ(h2b_result.error_type, crypto::HexDigest_eType::INVALIDE_HEX_DIGEST_FORMAT);
+        EXPECT_FALSE(h2b_result) << " Test: Crypto.HexDecode_expect_invalide_format";
+        EXPECT_EQ(h2b_result.error_type, crypto::HexDigest_eType::INVALIDE_HEX_DIGEST_FORMAT) << " Test: Crypto.HexDecode_expect_invalide_format";
     }
 
 }

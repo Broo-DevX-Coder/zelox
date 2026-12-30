@@ -1,21 +1,5 @@
 #pragma once
-
-// ==================================================================
-// Marcos
-// ==================================================================
-#ifdef BUILDING_COMPILER_DLL
-    #if defined(_WIN32)
-        #define API __declspec(dllexport)
-    #else
-        #define API __attribute__((visibility("default")))
-    #endif
-#else
-    #if defined(_WIN32)
-        #define API __declspec(dllimport)
-    #else
-        #define API 
-    #endif
-#endif
+#include <global_api.hpp>
 
 // ==================================================================
 // Include nessary headers
@@ -50,7 +34,7 @@ namespace crypto
     /// @brief Turn any vector of unsigned char to string by hex digest
     /// @param input Buffer of raw bytes
     /// @return string
-    API ReturnResult<std::string, HexDigest_eType>
+    ZELOX_API ReturnResult<std::string, HexDigest_eType>
     hex_digest(
         const bytes_buf& input
     ) noexcept;
@@ -58,7 +42,7 @@ namespace crypto
     /// @brief Turn any hex digest encoding string to a bytes buffer
     /// @param hex_str hex digest string
     /// @return bytes buffer
-    API ReturnResult<bytes_buf, HexDigest_eType>
+    ZELOX_API ReturnResult<bytes_buf, HexDigest_eType>
     hex2bytes(
         const std::string& hex_str
     );

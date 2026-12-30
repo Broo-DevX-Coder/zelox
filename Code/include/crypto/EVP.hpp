@@ -1,21 +1,5 @@
 #pragma once
-
-// ==================================================================
-// Marcos
-// ==================================================================
-#ifdef BUILDING_COMPILER_DLL
-    #if defined(_WIN32)
-        #define API __declspec(dllexport)
-    #else
-        #define API __attribute__((visibility("default")))
-    #endif
-#else
-    #if defined(_WIN32)
-        #define API __declspec(dllimport)
-    #else
-        #define API 
-    #endif
-#endif
+#include <global_api.hpp>
 
 // ==================================================================
 // Include nessary headers
@@ -34,14 +18,14 @@
 /// @brief All crypto, encoding and hashing functions
 namespace crypto {
     // The costume deleter of evp_md pointer
-    struct API EVPMD_costume_Deleter {
+    struct ZELOX_API EVPMD_costume_Deleter {
         void operator()(EVP_MD_CTX* p) const noexcept {
             EVP_MD_CTX_free(p);
         }
     };
 
     // The costume deleter of evp_md pointer
-    struct API EVP_Cipher_costume_Deleter {
+    struct ZELOX_API EVP_Cipher_costume_Deleter {
         void operator()(EVP_CIPHER_CTX* p) const noexcept {
             EVP_CIPHER_CTX_free(p);
         }
