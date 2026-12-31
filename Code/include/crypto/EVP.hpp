@@ -111,14 +111,11 @@ namespace crypto {
 
             case crypto::EVP_eType::DECRYPTION_ERROR:
                 return {false,crypto::EVP_eType::DECRYPTION_ERROR,"Decryption failed\n" + comment};
-            
-            case crypto::EVP_eType::UNKNOWN:
-                return {false,crypto::EVP_eType::UNKNOWN,"Unknown error\n" + comment};
 
             case crypto::EVP_eType::NO_ERROR:
                 return {true,crypto::EVP_eType::NO_ERROR};
         
-            default: return {true,crypto::EVP_eType::NO_ERROR};
+            default: return {false,crypto::EVP_eType::UNKNOWN,"Unknown error\n" + comment};
         }
     }
 }

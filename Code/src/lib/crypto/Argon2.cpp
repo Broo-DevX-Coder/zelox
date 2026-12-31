@@ -10,10 +10,9 @@
 #include <cstring>
 
 // ==================================================================
-// Argone2 hash
+// Argon2 Hash
 // ==================================================================
 
-// Hash
 ReturnResult<std::string, Argon2_ErrorCodes>
 crypto::argon2_hash (
     const bytes_buf& input,
@@ -69,7 +68,10 @@ crypto::argon2_hash (
 }
 
 
-// Verifi
+// ==================================================================
+// Argon2 Verifi
+// ==================================================================
+
 ReturnResult<bool, Argon2_ErrorCodes>
 crypto::argon2_verifi(
     const std::string& hash,

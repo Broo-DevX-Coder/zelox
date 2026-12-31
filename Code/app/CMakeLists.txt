@@ -21,11 +21,6 @@ target_link_libraries(
     zelox
     PRIVATE
 
-    # Installed libraries
-    OpenSSL::SSL OpenSSL::Crypto 
-    ZLIB::ZLIB pthread
-    PkgConfig::ARGON2
-
     # Local libraries
     zelib
 )

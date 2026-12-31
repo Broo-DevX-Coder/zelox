@@ -34,14 +34,11 @@ make_error(crypto::B64_eType error) {
 
     case crypto::B64_eType::NO_DATA_TO_WORK:
         return {false,crypto::B64_eType::NO_DATA_TO_WORK,"Data entred are null"};
-
-    case crypto::B64_eType::UNKNOWN:
-        return {false,crypto::B64_eType::UNKNOWN,"Unknown error"};
         
     case crypto::B64_eType::NO_ERROR:
         return {true,crypto::B64_eType::NO_ERROR};
     
-    default: return {true,crypto::B64_eType::NO_ERROR};
+    default: return {false,crypto::B64_eType::UNKNOWN,"Unknown error"};
     }
 }
 
@@ -196,4 +193,13 @@ crypto::B64_decode(
 
     // Return resul
     return {true, B64_eType::NO_ERROR, "", result};
+}
+
+// ==================================================================
+// Global Base64 encode
+// ==================================================================
+
+std::string
+global::bytes_to_b64(const byte* b_, size_t s_) {
+    return crypto::B64_encode(bytes_buf(b_,b_+s_)).value;
 }

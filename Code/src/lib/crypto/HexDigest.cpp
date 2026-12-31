@@ -57,3 +57,12 @@ crypto::hex2bytes(
 
     return {true,HexDigest_eType::NO_ERROR,"",result};
 }
+
+// ==================================================================
+// Global HexDigest encode
+// ==================================================================
+
+std::string
+global::bytes_to_hex(const byte* b_, size_t s_) {
+    return crypto::hex_digest(bytes_buf(b_,b_+s_)).value;
+}

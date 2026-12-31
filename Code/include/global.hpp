@@ -33,6 +33,34 @@
 // One raw byte
 using byte = unsigned char;
 
+// ==================================================================
+// Forwar declarations
+// ==================================================================
+
+namespace global {
+    ZELOX_API std::string bytes_to_b64(const byte* b_, size_t s_);
+    ZELOX_API std::string bytes_to_hex(const byte* b_, size_t s_);
+}
+
+// ==================================================================
+// Structs
+// ==================================================================
+    
+/**
+ * @brief Struct of any return in project, it contains value of any type, success bolean, and message from redirecture, and the error type as a unknown type to every returner set its specifications
+ * @tparam ValueT the type of the value returned
+ * @tparam ErrorT the specificated error type for every returner
+ */
+template<typename ValueT, typename ErrorT> 
+struct ReturnResult {
+    bool success{}; ///< is the return seccess
+    ErrorT error_type{}; ///< the error specification
+    std::string message{}; ///< message from returner
+    ValueT value{}; ///< value returned
+
+    explicit operator bool() const noexcept {return success;} 
+};
+
 // Bytes array
 template <std::size_t N>
 struct bytes_arr final: public std::array<byte, N> {
@@ -72,6 +100,18 @@ struct bytes_arr final: public std::array<byte, N> {
     /// @return the stl string
     std::string to_str() const {
         return std::string(this->begin(), this->end());
+    }
+
+    /// @brief Turn the array of bytes to a base64 format
+    /// @return the base64 string
+    std::string to_b64() const {
+        return global::bytes_to_b64(this->data(), this->size());
+    };
+
+    /// @brief Turn the array of bytes to a hex digest format
+    /// @return the hex string
+    std::string to_hex() const {
+        return global::bytes_to_hex(this->data(), this->size());
     }
 
     /// @brief convert the array of bytes to a string
@@ -145,6 +185,18 @@ struct bytes_buf final: public std::vector<byte> {
         return std::string(this->begin(), this->end());
     }
 
+    /// @brief Turn the array of bytes to a base64 format
+    /// @return the base64 string
+    std::string to_b64() const {
+        return global::bytes_to_b64(this->data(), this->size());
+    };
+
+    /// @brief Turn the array of bytes to a hex digest format
+    /// @return the hex string
+    std::string to_hex() const {
+        return global::bytes_to_hex(this->data(), this->size());
+    }
+
     /// @brief Convert the vector to an array of N element
     /// @tparam N Size of array
     template<std::size_t N>
@@ -207,25 +259,6 @@ bool operator== (const bytes_buf& op1, const bytes_arr<N>& op2) {
     }
     return true;
 }
-
-// ==================================================================
-// Structs
-// ==================================================================
-    
-/**
- * @brief Struct of any return in project, it contains value of any type, success bolean, and message from redirecture, and the error type as a unknown type to every returner set its specifications
- * @tparam ValueT the type of the value returned
- * @tparam ErrorT the specificated error type for every returner
- */
-template<typename ValueT, typename ErrorT> 
-struct ReturnResult {
-    bool success{}; ///< is the return seccess
-    ErrorT error_type{}; ///< the error specification
-    std::string message{}; ///< message from returner
-    ValueT value{}; ///< value returned
-
-    explicit operator bool() const noexcept {return success;} 
-};
 
 // ==================================================================
 // Helper functions

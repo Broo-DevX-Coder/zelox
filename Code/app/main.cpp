@@ -1,9 +1,10 @@
 #include <iostream>
-#include <cassert>
-#include <openssl/rand.h>
-#include "crypto/Argon2.hpp"
+#include "crypto/Hmac.hpp"
 
 int main() {
+        bytes_buf hash = {0x79, 0x6C, 0xD3, 0x07, 0x8A, 0xF1, 0x46, 0x36, 0x75, 0x3D, 0x26, 0xB3, 0xB5, 0x55, 0x54, 0x22, 0xFF, 0x55, 0xA3, 0xE2, 0x61, 0xCF, 0x84, 0x7B, 0x48, 0xE9, 0x53, 0x71, 0xB9, 0xBD, 0x0A, 0xA2};
+        bytes_buf key("0123456789abcdef0123456789abcdef");
+        bytes_buf val;
 
-        std::cout << crypto::argon2_hash(bytes_buf(""),bytes_arr<32>("0123456789abcdef0123456789abcdef")).value << "\n";
+        std::cout << (crypto::Hmac_global_verifi(crypto::HmacAlgorithm::SHA256,key,val,hash).value? "true":"false") << "\n";
 }

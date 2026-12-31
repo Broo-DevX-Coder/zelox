@@ -48,6 +48,104 @@ const std::map<std::string, std::string> expected_formats = {
     { std::string(32, 'A'), std::string("\"") + std::string(32, 'A') + "\"" }
 };
 
+const std::map<bytes_buf, std::string> binary_base64_tests = {
+    // Null bytes (all 0 bits)
+    {{0x00}, "AA=="},
+    {{0x00, 0x00}, "AAA="},
+    {{0x00, 0x00, 0x00}, "AAAA"},
+
+    // Max bytes (all 1 bits — tests '/' character)
+    {{0xFF}, "/w=="},
+    {{0xFF, 0xFF}, "//8="},
+    {{0xFF, 0xFF, 0xFF}, "////"},
+
+    // Mixed binary (tests '+' character and all padding lengths)
+    {{0x14, 0xFB, 0x9C, 0x03}, "FPucAw=="},
+    {{0x14, 0xFB, 0x9C, 0x03, 0xD9}, "FPucA9k="},
+    {{0x14, 0xFB, 0x9C, 0x03, 0xD9, 0x7E}, "FPucA9l+"},
+
+    // Embedded nulls
+    {{0x41, 0x00, 0x42}, "QQBC"},
+
+    // Alphabet boundary characters (A, Z, a, z) and (0, 9, +, /)
+    {{0x01, 0x96, 0xB3}, "AZaz"},
+    {{0xD3, 0xDF, 0xBF}, "09+/"},
+
+    // Signed/byte boundaries (0x7F and 0x80) with null byte
+    {{0x7F, 0x80, 0x00}, "f4AA"},
+
+    // '+' and '/' characters combined with padding
+    {{0x01}, "AQ=="},
+    {{0xFB}, "+w=="},
+    {{0x00, 0xFF}, "AP8="},
+    {{0xFB, 0xFF}, "+/8="},
+
+    // Full Base64 alphabet: all 64 valid characters (48 bytes)
+    {{
+        0x00, 0x10, 0x83, 0x10, 0x51, 0x87, 0x20, 0x92, 0x8B, 0x30, 0xD3, 0x8F,
+        0x41, 0x14, 0x93, 0x51, 0x55, 0x97, 0x61, 0x96, 0x9B, 0x71, 0xD7, 0x9F,
+        0x82, 0x18, 0xA3, 0x92, 0x59, 0xA7, 0xA2, 0x9A, 0xAB, 0xB2, 0xDB, 0xAF,
+        0xC3, 0x1C, 0xB3, 0xD3, 0x5D, 0xB7, 0xE3, 0x9E, 0xBB, 0xF3, 0xDF, 0xBF
+    }, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"}
+};
+
+// bytes_buf -> Hex string (Hex encoding tests)
+std::map<bytes_buf, std::string> bynary_hexdigest_tests = {
+    // 1. Empty buffer
+    {{}, ""},
+
+    // 2. Single byte (minimum value)
+    {{0x00}, "00"},
+
+    // 3. Single byte (maximum value)
+    {{0xFF}, "ff"},
+
+    // 4. Lowercase ASCII text: "abc"
+    {{'a', 'b', 'c'}, "616263"},
+
+    // 5. Uppercase ASCII text: "ABC"
+    {{'A', 'B', 'C'}, "414243"},
+
+    // 6. Common hex values
+    {{0xDE, 0xAD, 0xBE, 0xEF}, "deadbeef"},
+
+    // 7. Leading, middle, and trailing zero bytes
+    {{0x00, 0x01, 0x00, 0xFF, 0x00}, "000100ff00"},
+
+    // 8. Sequential values from 0x00 to 0x0F
+    {{
+        0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
+        0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F
+    }, "000102030405060708090a0b0c0d0e0f"},
+
+    // 9. Alternating bit patterns
+    {{0xAA, 0x55, 0xCC, 0x33}, "aa55cc33"},
+
+    // 10. Longer ASCII text: "Hello"
+    {{'H', 'e', 'l', 'l', 'o'}, "48656c6c6f"},
+
+    // 11. 16-byte length (e.g., MD5 digest or GCM tag size)
+    {{
+        0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF,
+        0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF
+    }, "0123456789abcdef0123456789abcdef"},
+
+    // 12. Low and high nibble boundaries
+    {{0x0F, 0x10, 0xF0}, "0f10f0"},
+};
+
+// Lightweight conversion test constants
+const std::string k_empty_str = "";
+
+const bytes_arr<0> k_empty_arr{};
+const bytes_arr<3> k_abc_arr{ 'a', 'b', 'c' };
+const bytes_buf k_empty_buf{};
+const bytes_buf k_abc_buf{ 'a', 'b', 'c' };
+
+const std::string k_abc_str = "abc";
+const std::string k_abc_b64 = "YWJj";
+const std::string k_abc_hex = "616263";
+
 template <typename T>
 std::string to_stream_str(const T& val) {
     std::ostringstream oss;
@@ -260,6 +358,47 @@ TEST(Global, FormatStr_distinguishes_escapes_and_respects_slice) {
     const std::string backing = "ab\\cd";
     const std::string_view slice(backing.data(), 3);
     EXPECT_EQ(format_str(slice), "\"ab\\\\\"") << " Test:Global.FormatStr_distinguishes_escapes_and_respects_slice Step:non_null_slice\n";
+}
+
+// ==================================================================
+// Conversion tests (to_b64, to_hex, to_str & global helpers)
+// ==================================================================
+
+TEST(Global, BytesArr_conversions) {
+    EXPECT_EQ(k_abc_arr.to_b64(), k_abc_b64) << " Input:" << k_abc_arr << " Test:Global.BytesArr_conversions Step:b64\n";
+    EXPECT_EQ(k_abc_arr.to_hex(), k_abc_hex) << " Input:" << k_abc_arr << " Test:Global.BytesArr_conversions Step:hex\n";
+    EXPECT_EQ(k_abc_arr.to_str(), k_abc_str) << " Input:" << k_abc_arr << " Test:Global.BytesArr_conversions Step:str\n";
+
+    EXPECT_EQ(k_empty_arr.to_b64(), k_empty_str) << " Input:" << k_empty_arr << " Test:Global.BytesArr_conversions Step:empty_b64\n";
+    EXPECT_EQ(k_empty_arr.to_hex(), k_empty_str) << " Input:" << k_empty_arr << " Test:Global.BytesArr_conversions Step:empty_hex\n";
+    EXPECT_EQ(k_empty_arr.to_str(), k_empty_str) << " Input:" << k_empty_arr << " Test:Global.BytesArr_conversions Step:empty_str\n";
+}
+
+TEST(Global, BytesBuf_conversions) {
+    EXPECT_EQ(k_abc_buf.to_b64(), k_abc_b64) << " Input:" << k_abc_buf << " Test:Global.BytesBuf_conversions Step:b64\n";
+    EXPECT_EQ(k_abc_buf.to_hex(), k_abc_hex) << " Input:" << k_abc_buf << " Test:Global.BytesBuf_conversions Step:hex\n";
+    EXPECT_EQ(k_abc_buf.to_str(), k_abc_str) << " Input:" << k_abc_buf << " Test:Global.BytesBuf_conversions Step:str\n";
+
+    EXPECT_EQ(k_empty_buf.to_b64(), k_empty_str) << " Input:" << k_empty_buf << " Test:Global.BytesBuf_conversions Step:empty_b64\n";
+    EXPECT_EQ(k_empty_buf.to_hex(), k_empty_str) << " Input:" << k_empty_buf << " Test:Global.BytesBuf_conversions Step:empty_hex\n";
+    EXPECT_EQ(k_empty_buf.to_str(), k_empty_str) << " Input:" << k_empty_buf << " Test:Global.BytesBuf_conversions Step:empty_str\n";
+}
+
+TEST(Global, BytesToB64_basic) {
+    EXPECT_EQ(global::bytes_to_b64(k_empty_buf.data(), k_empty_buf.size()), k_empty_str)
+        << " Input:" << k_empty_buf << " Test:Global.BytesToB64_basic Step:empty\n";
+
+    for (const auto& [input, expected] : binary_base64_tests) {
+        EXPECT_EQ(global::bytes_to_b64(input.data(), input.size()), expected)
+            << " Input:" << input << " Test:Global.BytesToB64_basic Step:map\n";
+    }
+}
+
+TEST(Global, BytesToHex_basic) {
+    for (const auto& [input, expected] : bynary_hexdigest_tests) {
+        EXPECT_EQ(global::bytes_to_hex(input.data(), input.size()), expected)
+            << " Input:" << input << " Test:Global.BytesToHex_basic Step:map\n";
+    }
 }
 
 // ==================================================================
