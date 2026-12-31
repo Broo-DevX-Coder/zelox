@@ -130,12 +130,17 @@ crypto::Hmac_global_hash(
     // Initialyze result lenght
     unsigned int result_len = 0;
 
+    // Avoid OpenSSL 3.0.2 bug when both key and input pointers are nullptr (len == 0)
+    static constexpr byte k_empty_dummy = 0;
+    const byte* key_ptr = key.empty() ? &k_empty_dummy : key.data();
+    const byte* input_ptr = input.empty() ? &k_empty_dummy : input.data();
+
     // Get HMAC hash
     byte* r_ptr = HMAC(
         get_evp_md(Algoraithm),
-        key.data(),
-        key.size(),
-        input.data(),
+        key_ptr,
+        static_cast<int>(key.size()),
+        input_ptr,
         input.size(),
         result_buf.data(),
         &result_len
